@@ -81,7 +81,6 @@ Para criar o banco do zero com dados de teste (todos fictícios), execute em ord
 
 ```text
 README.md        o que é o projeto e quem faz parte
-USO-DE-IA.md     registro do uso de ferramentas de IA
 /doc             requisitos, modelagem e relatórios
 /web             código do sistema
 /db              scripts do banco de dados
