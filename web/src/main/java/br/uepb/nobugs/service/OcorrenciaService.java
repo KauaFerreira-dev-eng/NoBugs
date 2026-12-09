@@ -73,10 +73,11 @@ public class OcorrenciaService {
             }
             filtro = usuario.getOrgao();
         }
-        final Orgao orgaoFiltrado = filtro;
-        return ordenar(repository.findAll().stream()
-                .filter(o -> orgaoFiltrado == null || o.getOrgao() == orgaoFiltrado)
-                .toList());
+    final Orgao orgaoFiltrado = filtro;
+    List<Ocorrencia> ocorrencias = (orgaoFiltrado == null)
+        ? repository.findAll()
+        : repository.findByOrgao(orgaoFiltrado);
+    return ordenar(ocorrencias);
     }
 
     /**

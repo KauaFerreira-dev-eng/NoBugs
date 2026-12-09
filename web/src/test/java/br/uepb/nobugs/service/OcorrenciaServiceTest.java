@@ -99,7 +99,7 @@ class OcorrenciaServiceTest {
     void orgaoListaSoAsOcorrenciasDoProprioOrgao() {
         Usuario morador = new Usuario("Ana", "ana@exemplo.com", "hash", Papel.MORADOR);
         Ocorrencia lixo = new Ocorrencia("Lixo", Categoria.LIXO, "Rua B", null, null, morador);
-        when(repository.findAll()).thenReturn(List.of(buraco, lixo));
+        when(repository.findByOrgao(Orgao.OBRAS)).thenReturn(List.of(buraco));
         logadoComo("obras", Papel.ORGAO, Orgao.OBRAS);
 
         List<Ocorrencia> lista = service.listar(null, "obras");
@@ -113,6 +113,7 @@ class OcorrenciaServiceTest {
         Usuario morador = new Usuario("Ana", "ana@exemplo.com", "hash", Papel.MORADOR);
         Ocorrencia lixo = new Ocorrencia("Lixo", Categoria.LIXO, "Rua B", null, null, morador);
         when(repository.findAll()).thenReturn(List.of(buraco, lixo));
+        when(repository.findByOrgao(Orgao.LIMPEZA_URBANA)).thenReturn(List.of(lixo));
         logadoComo("admin", Papel.ADMIN, null);
 
         assertEquals(2, service.listar(null, "admin").size());
