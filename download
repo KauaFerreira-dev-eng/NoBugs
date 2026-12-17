@@ -1,0 +1,8 @@
+# Não manda para dentro da imagem o que é gerado ou local
+target
+data
+.git
+.idea
+.vscode
+*.iml
+.env
