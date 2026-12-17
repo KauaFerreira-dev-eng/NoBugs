@@ -5,89 +5,194 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Painel do órgão - Cidade Ouve</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #1b2a33; }
-    h1 { margin-bottom: .2rem; }
+    /* Estilo inspirado no Padrão Digital de Governo (mesmas cores e componentes da tela de ocorrências) */
+    :root {
+      --azul: #1351B4; --azul-escuro: #071D41; --azul-claro: #DBE8FB;
+      --amarelo: #FFCD07;
+      --texto: #333333; --texto-suave: #555555;
+      --borda: #CCCCCC; --borda-forte: #888888; --fundo: #F8F8F8; --branco: #FFFFFF;
+      --verde: #168821; --verde-fundo: #E3F5E1;
+      --vermelho: #E52207; --vermelho-fundo: #FDE0DB;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; font-family: Rawline, Raleway, "Helvetica Neue", Arial, sans-serif; color: var(--texto);
+           background: var(--fundo); line-height: 1.5; }
+    a { color: var(--azul); }
+    :focus-visible { outline: 3px solid var(--amarelo); outline-offset: 2px; box-shadow: 0 0 0 5px var(--azul); }
+
+    /* cabeçalho e rodapé */
+    .faixa { background: var(--azul-escuro); height: 8px; }
+    .cabecalho { background: var(--branco); border-bottom: 1px solid var(--borda); }
+    .cabecalho-conteudo { max-width: 1100px; margin: 0 auto; padding: 1rem; display: flex;
+                          justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .marca { font-size: 1.6rem; font-weight: 700; color: var(--azul); margin: 0; }
+    .marca small { display: block; font-size: .85rem; font-weight: 400; color: var(--texto-suave); }
+    .usuario { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+    .rodape { background: var(--azul-escuro); color: #fff; margin-top: 3rem; }
+    .rodape-conteudo { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem; font-size: .9rem; }
+    .rodape-conteudo p { margin: .2rem 0; }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+    .trilha { font-size: .9rem; color: var(--texto-suave); margin: .5rem 0 1rem; }
+    h2 { color: var(--azul-escuro); margin: 0 0 .5rem; font-size: 1.6rem; }
+    h3 { color: var(--azul-escuro); margin: 0 0 .75rem; font-size: 1.1rem; }
+
+    /* cartão e botões */
+    .cartao { background: var(--branco); border: 1px solid var(--borda); border-radius: 8px; padding: 1.25rem; }
+    .btn { font: inherit; font-weight: 600; height: 40px; padding: 0 1.5rem; border-radius: 100em; cursor: pointer;
+           border: 1px solid var(--azul); background: var(--branco); color: var(--azul); }
+    .btn.primario { background: var(--azul); color: #fff; }
+    .btn.primario:hover { background: #0C326F; }
+    .btn.secundario:hover { background: var(--azul-claro); }
+    .btn.pequeno { height: 32px; padding: 0 1rem; font-size: .9rem; }
+
+    /* formulário */
     label { display: block; margin-top: 1rem; font-weight: 600; }
-    input, select { width: 100%; padding: .5rem; margin-top: .3rem; box-sizing: border-box; font: inherit; }
-    button { margin-top: 1rem; padding: .6rem 1rem; font: inherit; cursor: pointer; }
-    .msg { margin-top: 1rem; padding: .8rem; border-radius: 6px; background: #fde7e7; }
-    .oculto { display: none; }
-    #telaLogin { max-width: 360px; }
-    .topo { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
-    .topo button { margin-top: 0; }
-    .filtro { max-width: 320px; }
-    .cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
-    .cartao { border: 1px solid #c9d3da; border-radius: 8px; padding: 1rem; }
-    .cartao strong { display: block; font-size: 1.8rem; }
-    .cartao span { color: #5b6b75; }
-    .graficos { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.5rem; }
-    .grafico { border: 1px solid #c9d3da; border-radius: 8px; padding: 1rem; }
-    .grafico h3 { margin: 0 0 .5rem; font-size: 1rem; }
-    .vazio { color: #5b6b75; }
+    input, select { width: 100%; font: inherit; padding: .55rem .75rem; margin-top: .35rem; color: var(--texto);
+                    background: var(--branco); border: 1px solid var(--borda-forte); border-radius: 4px; }
+    #formLogin .btn { margin-top: 1.5rem; }
+    .login-caixa { max-width: 420px; }
+
+    /* mensagens */
+    .mensagem { margin-top: 1rem; padding: .75rem 1rem; border-radius: 4px; border-left: 6px solid; }
+    .mensagem.info { background: var(--azul-claro); border-color: var(--azul); }
+    .mensagem.erro { background: var(--vermelho-fundo); border-color: var(--vermelho); }
+
+    /* painel */
+    .filtro { max-width: 320px; margin-bottom: 1rem; }
+    .filtro label { margin-top: 0; }
+    .indicadores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1rem 0 1.5rem; }
+    .indicador { border-left: 6px solid var(--azul); }
+    .indicador strong { display: block; font-size: 2rem; line-height: 1.2; color: var(--azul-escuro); }
+    .indicador span { color: var(--texto-suave); }
+    .indicador.bom { border-left-color: var(--verde); }
+    .graficos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 1.5rem; }
+    .grafico.largo { grid-column: 1 / -1; }
+    .area { position: relative; height: 280px; }
+    .area.alta { height: 360px; }           /* gráfico de categorias tem 7 barras com nomes longos */
+    .vazio { color: var(--texto-suave); }
+
+    @media (max-width: 760px) {
+      .indicadores { grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+      .indicador strong { font-size: 1.6rem; }
+    }
+    @media (max-width: 560px) {
+      .marca { font-size: 1.3rem; }
+      main { padding: .75rem; }
+      .cartao { padding: 1rem; }
+      .area { height: 240px; }
+      .area.alta { height: 340px; }
+      .filtro { max-width: none; }
+      .btn { height: 44px; }                 /* alvo de toque confortável no celular */
+      .btn.pequeno { height: 40px; }
+      .login-caixa .btn { width: 100%; }
+    }
   </style>
 </head>
 <body>
-  <h1>Painel do órgão</h1>
-  <p><a href="/">← Voltar para as ocorrências</a></p>
-
-  <!-- Tela de login -->
-  <div id="telaLogin" class="oculto">
-    <form id="formLogin">
-      <label for="login">E-mail ou login</label>
-      <input id="login" autocomplete="username" required>
-
-      <label for="senha">Senha</label>
-      <input id="senha" type="password" autocomplete="current-password" required>
-
-      <button type="submit">Entrar</button>
-    </form>
-    <div id="erroLogin"></div>
-  </div>
-
-  <!-- Painel com os gráficos -->
-  <div id="telaPainel" class="oculto">
-    <div class="topo">
-      <span id="quem"></span>
-      <button type="button" id="sair">Sair</button>
+  <div class="faixa"></div>
+  <header class="cabecalho">
+    <div class="cabecalho-conteudo">
+      <h1 class="marca">Cidade Ouve <small>Painel do órgão</small></h1>
+      <div class="usuario" id="areaUsuario" hidden>
+        <span id="quem"></span>
+        <button type="button" class="btn secundario pequeno" id="sair">Sair</button>
+      </div>
     </div>
+  </header>
 
-    <div id="blocoFiltro" class="filtro oculto">
-      <label for="filtroOrgao">Órgão</label>
-      <select id="filtroOrgao"><option value="">Todos</option></select>
-    </div>
+  <main>
+    <nav class="trilha" aria-label="Você está em"><a href="/">Início</a> &gt; Painel de gráficos</nav>
+    <noscript><p class="mensagem erro">Este painel precisa de JavaScript para funcionar.</p></noscript>
 
-    <div class="cartoes">
-      <div class="cartao"><strong id="kTotal">0</strong><span>ocorrências</span></div>
-      <div class="cartao"><strong id="kAbertas">0</strong><span>em aberto</span></div>
-      <div class="cartao"><strong id="kResolvidas">0</strong><span>resolvidas</span></div>
-      <div class="cartao"><strong id="kTaxa">0%</strong><span>taxa de resolução</span></div>
-    </div>
+    <!-- ===== Tela de login ===== -->
+    <section id="telaLogin" hidden>
+      <div class="cartao login-caixa">
+        <h2>Entrar no painel</h2>
+        <form id="formLogin">
+          <label for="login">E-mail ou login</label>
+          <input id="login" autocomplete="username" required>
 
-    <div class="graficos">
-      <div class="grafico"><h3>Por situação</h3><canvas id="gStatus"></canvas></div>
-      <div class="grafico"><h3>Por categoria</h3><canvas id="gCategoria"></canvas></div>
-      <div class="grafico"><h3>Por nível de risco</h3><canvas id="gRisco"></canvas></div>
-      <div class="grafico" id="blocoOrgao"><h3>Por órgão</h3><canvas id="gOrgao"></canvas></div>
-      <div class="grafico" style="grid-column: 1 / -1"><h3>Registradas nos últimos 14 dias</h3><canvas id="gDia"></canvas></div>
+          <label for="senha">Senha</label>
+          <input id="senha" type="password" autocomplete="current-password" required>
+
+          <button type="submit" class="btn primario">Entrar</button>
+        </form>
+        <div id="erroLogin" role="alert"></div>
+      </div>
+    </section>
+
+    <!-- ===== Painel com os gráficos ===== -->
+    <section id="telaPainel" hidden>
+      <h2>Painel de gráficos</h2>
+      <p class="vazio">Resumo das ocorrências registradas.</p>
+
+      <div id="erroPainel" role="alert"></div>
+
+      <div id="blocoFiltro" class="filtro" hidden>
+        <label for="filtroOrgao">Filtrar por órgão</label>
+        <select id="filtroOrgao"><option value="">Todos</option></select>
+      </div>
+
+      <div class="indicadores">
+        <div class="cartao indicador"><strong id="kTotal">0</strong><span>ocorrências</span></div>
+        <div class="cartao indicador"><strong id="kAbertas">0</strong><span>em aberto</span></div>
+        <div class="cartao indicador bom"><strong id="kResolvidas">0</strong><span>resolvidas</span></div>
+        <div class="cartao indicador bom"><strong id="kTaxa">0%</strong><span>taxa de resolução</span></div>
+      </div>
+
+      <p id="semDados" class="mensagem info" hidden>Ainda não há ocorrências para mostrar.</p>
+
+      <div class="graficos">
+        <div class="cartao grafico"><h3>Por situação</h3><div class="area"><canvas id="gStatus" role="img"></canvas></div></div>
+        <div class="cartao grafico"><h3>Por categoria</h3><div class="area alta"><canvas id="gCategoria" role="img"></canvas></div></div>
+        <div class="cartao grafico"><h3>Por nível de risco</h3><div class="area"><canvas id="gRisco" role="img"></canvas></div></div>
+        <div class="cartao grafico" id="blocoOrgao"><h3>Por órgão</h3><div class="area"><canvas id="gOrgao" role="img"></canvas></div></div>
+        <div class="cartao grafico largo"><h3>Registradas nos últimos 14 dias</h3><div class="area"><canvas id="gDia" role="img"></canvas></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape-conteudo">
+      <p><strong>Cidade Ouve</strong> · Projeto Integrador II · UEPB</p>
+      <p>Projeto acadêmico desenvolvido pela equipe NoBugs.</p>
     </div>
-    <p id="semDados" class="vazio oculto">Ainda não há ocorrências para mostrar.</p>
-  </div>
+  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
-    const CORES = ['#2f6fdf', '#e8a33d', '#2fa36b', '#d9534f', '#8e5bd1', '#17a2b8', '#7f8c8d'];
+
+    // cores do Padrão Digital de Governo; situação e risco usam cores com significado (verde = bom, vermelho = alto)
+    const PALETA = ['#1351B4', '#168821', '#C9A400', '#E52207', '#8E5BD1', '#0B8FA3', '#555555'];
+    const COR_STATUS = { REGISTRADA: '#1351B4', EM_ANALISE: '#C9A400', EM_ANDAMENTO: '#0B8FA3', RESOLVIDA: '#168821' };
+    const COR_RISCO = { NAO_CLASSIFICADO: '#888888', BAIXO: '#168821', MEDIO: '#C9A400', ALTO: '#E52207' };
     const NOMES_STATUS = { REGISTRADA: 'Registrada', EM_ANALISE: 'Em análise', EM_ANDAMENTO: 'Em andamento', RESOLVIDA: 'Resolvida' };
     const NOMES_RISCO = { NAO_CLASSIFICADO: 'Não classificado', BAIXO: 'Baixo', MEDIO: 'Médio', ALTO: 'Alto' };
     const NOMES_PAPEL = { ADMIN: 'administrador', ORGAO: 'órgão público', MORADOR: 'morador' };
+
+    if (window.Chart) {
+      Chart.defaults.font.family = 'Rawline, Raleway, "Helvetica Neue", Arial, sans-serif';
+      Chart.defaults.font.size = 13;
+      Chart.defaults.color = '#333333';
+    }
 
     let nomesCategoria = {}, nomesOrgao = {};
     let usuario = null;
     const graficos = {};
 
     function mostrar(tela) {
-      $('telaLogin').classList.toggle('oculto', tela !== 'login');
-      $('telaPainel').classList.toggle('oculto', tela !== 'painel');
+      $('telaLogin').hidden = tela !== 'login';
+      $('telaPainel').hidden = tela !== 'painel';
+      $('areaUsuario').hidden = tela !== 'painel';
+    }
+
+    function mensagem(idCaixa, tipo, texto) {
+      const caixa = $(idCaixa);
+      caixa.className = texto ? `mensagem ${tipo}` : '';
+      caixa.textContent = texto || '';
     }
 
     let nomesCarregados = false;
@@ -108,25 +213,52 @@
       });
     }
 
+    // quebra nomes longos em linhas curtas (o Chart.js aceita uma lista de linhas como rótulo), para caber no celular
+    function quebrar(texto, limite = 18) {
+      const linhas = []; let atual = '';
+      texto.split(' ').forEach(p => {
+        if ((atual + ' ' + p).trim().length > limite && atual) { linhas.push(atual); atual = p; }
+        else atual = (atual + ' ' + p).trim();
+      });
+      if (atual) linhas.push(atual);
+      return linhas.length > 1 ? linhas : texto;
+    }
+
     function desenhar(id, tipo, mapa, nomes, opcoes = {}) {
       if (graficos[id]) graficos[id].destroy();
       const chaves = Object.keys(mapa);
+      const rotulos = chaves.map(k => (nomes && nomes[k]) || k);
+      const valores = chaves.map(k => mapa[k]);
+      const cores = chaves.map((k, i) => (opcoes.cores && opcoes.cores[k]) || PALETA[i % PALETA.length]);
+
+      // descrição para leitor de tela: o gráfico é uma imagem, então os números vão no aria-label
+      $(id).setAttribute('aria-label', `${opcoes.titulo}: ` + rotulos.map((r, i) => `${r} ${valores[i]}`).join(', '));
+
       graficos[id] = new Chart($(id), {
         type: tipo,
         data: {
-          labels: chaves.map(k => (nomes && nomes[k]) || k),
+          labels: rotulos.map(r => quebrar(r, opcoes.horizontal ? 18 : 12)),
           datasets: [{
             label: 'Ocorrências',
-            data: chaves.map(k => mapa[k]),
-            backgroundColor: tipo === 'line' ? CORES[0] : chaves.map((_, i) => CORES[i % CORES.length]),
-            borderColor: CORES[0],
+            data: valores,
+            backgroundColor: tipo === 'line' ? 'rgba(19,81,180,.15)' : cores,
+            borderColor: tipo === 'line' ? '#1351B4' : '#FFFFFF',
+            borderWidth: tipo === 'doughnut' ? 2 : 0,
+            fill: tipo === 'line',
+            pointRadius: tipo === 'line' ? 3 : 0,
             tension: .25
           }]
         },
         options: {
+          responsive: true,
+          maintainAspectRatio: false,          // a altura vem do CSS (.area), assim cabe em qualquer tela
           indexAxis: opcoes.horizontal ? 'y' : 'x',
-          plugins: { legend: { display: tipo === 'doughnut' } },
-          scales: tipo === 'doughnut' ? {} : { [opcoes.horizontal ? 'x' : 'y']: { beginAtZero: true, ticks: { precision: 0 } } }
+          plugins: { legend: { display: tipo === 'doughnut', position: 'bottom' } },
+          scales: tipo === 'doughnut' ? {} : {
+            [opcoes.horizontal ? 'x' : 'y']: { beginAtZero: true, ticks: { precision: 0 } },
+            // barras mostram todos os rótulos; só a linha do tempo pode pular datas quando a tela é estreita
+            [opcoes.horizontal ? 'y' : 'x']: { ticks: tipo === 'line' ? { autoSkip: true, maxRotation: 0, maxTicksLimit: 7 } : { autoSkip: false, maxRotation: 0 } }
+          }
         }
       });
     }
@@ -139,26 +271,33 @@
     }
 
     async function carregarPainel() {
+      mensagem('erroPainel', '', '');
       const filtro = $('filtroOrgao').value;
-      const resp = await fetch('/estatisticas' + (filtro ? `?orgao=${filtro}` : ''));
+      let resp;
+      try {
+        resp = await fetch('/estatisticas' + (filtro ? `?orgao=${encodeURIComponent(filtro)}` : ''));
+      } catch (e) {
+        mensagem('erroPainel', 'erro', 'Não foi possível carregar o painel. Verifique a conexão e tente de novo.');
+        return;
+      }
       if (resp.status === 401) { mostrar('login'); return; }
-      if (!resp.ok) { alert(textoDoErro(await resp.json().catch(() => null))); return; }
+      if (!resp.ok) { mensagem('erroPainel', 'erro', textoDoErro(await resp.json().catch(() => null))); return; }
       const d = await resp.json();
 
       $('kTotal').textContent = d.total;
       $('kResolvidas').textContent = d.resolvidas;
       $('kAbertas').textContent = d.total - d.resolvidas;
       $('kTaxa').textContent = (d.total ? Math.round(d.resolvidas * 100 / d.total) : 0) + '%';
-      $('semDados').classList.toggle('oculto', d.total > 0);
+      $('semDados').hidden = d.total > 0;
 
       const dias = {};
       Object.entries(d.porDia).forEach(([iso, qtd]) => { const [, m, dia] = iso.split('-'); dias[`${dia}/${m}`] = qtd; });
 
-      desenhar('gStatus', 'doughnut', d.porStatus, NOMES_STATUS);
-      desenhar('gCategoria', 'bar', d.porCategoria, nomesCategoria, { horizontal: true });
-      desenhar('gRisco', 'bar', d.porRisco, NOMES_RISCO);
-      desenhar('gOrgao', 'bar', d.porOrgao, nomesOrgao);
-      desenhar('gDia', 'line', dias);
+      desenhar('gStatus', 'doughnut', d.porStatus, NOMES_STATUS, { titulo: 'Por situação', cores: COR_STATUS });
+      desenhar('gCategoria', 'bar', d.porCategoria, nomesCategoria, { titulo: 'Por categoria', horizontal: true });
+      desenhar('gRisco', 'bar', d.porRisco, NOMES_RISCO, { titulo: 'Por nível de risco', cores: COR_RISCO });
+      desenhar('gOrgao', 'bar', d.porOrgao, nomesOrgao, { titulo: 'Por órgão', horizontal: true });
+      desenhar('gDia', 'line', dias, null, { titulo: 'Registradas nos últimos 14 dias' });
     }
 
     async function entrarNoPainel() {
@@ -166,17 +305,14 @@
         // morador está logado, mas o painel é só do órgão e do administrador
         $('quem').textContent = '';
         mostrar('login');
-        const box = $('erroLogin');
-        box.className = 'msg';
-        box.textContent = 'Esta conta é de morador e não tem acesso ao painel. Entre com uma conta de órgão ou de administrador.';
+        mensagem('erroLogin', 'erro', 'Esta conta é de morador e não tem acesso ao painel. Entre com uma conta de órgão ou de administrador.');
         usuario = null;
         return;
       }
       const ehAdmin = usuario.papel === 'ADMIN';
-      let quem = `${usuario.nome} (${NOMES_PAPEL[usuario.papel] || usuario.papel})`;
-      $('quem').textContent = `Logado como ${quem}`;
-      $('blocoFiltro').classList.toggle('oculto', !ehAdmin);   // só o administrador filtra por órgão
-      $('blocoOrgao').classList.toggle('oculto', !ehAdmin);    // órgão público vê só o próprio
+      $('quem').textContent = `Olá, ${usuario.nome} (${NOMES_PAPEL[usuario.papel] || usuario.papel})`;
+      $('blocoFiltro').hidden = !ehAdmin;    // só o administrador filtra por órgão
+      $('blocoOrgao').hidden = !ehAdmin;     // órgão público vê só o próprio
       mostrar('painel');
       await carregarNomes();
       await carregarPainel();
@@ -189,14 +325,12 @@
         body: JSON.stringify({ login: $('login').value, senha: $('senha').value })
       });
       const dados = await resp.json();
-      const box = $('erroLogin');
       if (resp.ok) {
-        box.textContent = ''; box.className = ''; $('senha').value = '';
+        mensagem('erroLogin', '', ''); $('senha').value = '';
         usuario = dados;
         entrarNoPainel();
       } else {
-        box.className = 'msg';
-        box.textContent = textoDoErro(dados);
+        mensagem('erroLogin', 'erro', textoDoErro(dados));
       }
     });
 
