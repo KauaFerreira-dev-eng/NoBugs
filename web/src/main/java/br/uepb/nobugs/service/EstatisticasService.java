@@ -2,6 +2,7 @@ package br.uepb.nobugs.service;
 
 import br.uepb.nobugs.dto.EstatisticasResponse;
 import br.uepb.nobugs.exception.AcessoNegadoException;
+import br.uepb.nobugs.model.Bairro;
 import br.uepb.nobugs.model.Categoria;
 import br.uepb.nobugs.model.Ocorrencia;
 import br.uepb.nobugs.model.Orgao;
@@ -9,6 +10,7 @@ import br.uepb.nobugs.model.Papel;
 import br.uepb.nobugs.model.Risco;
 import br.uepb.nobugs.model.Status;
 import br.uepb.nobugs.model.Usuario;
+import br.uepb.nobugs.repository.BairroRepository;
 import br.uepb.nobugs.repository.OcorrenciaRepository;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -24,9 +26,11 @@ public class EstatisticasService {
     private static final int DIAS_NO_GRAFICO = 14;
 
     private final OcorrenciaRepository repository;
+    private final BairroRepository bairroRepository;
 
-    public EstatisticasService(OcorrenciaRepository repository) {
+    public EstatisticasService(OcorrenciaRepository repository, BairroRepository bairroRepository) {
         this.repository = repository;
+        this.bairroRepository = bairroRepository;
     }
 
     /**
@@ -59,6 +63,7 @@ public class EstatisticasService {
                 contar(ocorrencias, Categoria.values(), Ocorrencia::getCategoria),
                 contar(ocorrencias, Orgao.values(), Ocorrencia::getOrgao),
                 contar(ocorrencias, Risco.values(), Ocorrencia::getRisco),
+                contarPorBairro(ocorrencias, bairroRepository.findAll()),
                 contarPorDia(ocorrencias));
     }
 
@@ -73,6 +78,28 @@ public class EstatisticasService {
             contagem.merge(campo.apply(o).name(), 1L, Long::sum);
         }
         return contagem;
+    }
+
+    /**
+     * Ocorrências por bairro. Todo bairro ativo aparece, mesmo com zero. Bairro desativado só aparece
+     * se ainda tiver ocorrências antigas. Ocorrências sem bairro (cadastradas antes) entram em "Sem bairro".
+     */
+    private static Map<String, Long> contarPorBairro(List<Ocorrencia> ocorrencias, List<Bairro> bairros) {
+        Map<String, Long> contagem = new LinkedHashMap<>();
+        for (Bairro bairro : bairros) {
+            if (bairro.isAtivo()) {
+                contagem.put(rotulo(bairro), 0L);
+            }
+        }
+        for (Ocorrencia o : ocorrencias) {
+            String chave = o.getBairro() == null ? "Sem bairro" : rotulo(o.getBairro());
+            contagem.merge(chave, 1L, Long::sum);
+        }
+        return contagem;
+    }
+
+    private static String rotulo(Bairro bairro) {
+        return bairro.getNome() + " - " + bairro.getCidade();
     }
 
     /** Ocorrências registradas por dia, nos últimos 14 dias (do mais antigo ao de hoje). */

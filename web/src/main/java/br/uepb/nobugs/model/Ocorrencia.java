@@ -51,6 +51,11 @@ public class Ocorrencia {
     @Column(nullable = false)
     private LocalDateTime criadoEm;
 
+    /** Bairro da ocorrência. Nulo só em ocorrências antigas, cadastradas antes do bairro existir. */
+    @ManyToOne
+    @JoinColumn(name = "bairro_id")
+    private Bairro bairro;
+
     /** Quem registrou a ocorrência (base do "Minhas ocorrências"). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "autor_id")
@@ -61,8 +66,9 @@ public class Ocorrencia {
     }
 
     public Ocorrencia(String descricao, Categoria categoria,
-                      String endereco, Double latitude, Double longitude, Usuario autor) {
+                      String endereco, Double latitude, Double longitude, Usuario autor, Bairro bairro) {
         this.autor = autor;
+        this.bairro = bairro;
         this.descricao = descricao;
         this.categoria = categoria;
         this.orgao = categoria.getOrgao();   // RN01: o órgão vem da categoria
@@ -87,6 +93,7 @@ public class Ocorrencia {
     public Status getStatus() { return status; }
     public LocalDateTime getCriadoEm() { return criadoEm; }
     public Usuario getAutor() { return autor; }
+    public Bairro getBairro() { return bairro; }
 
     /** Troca o status. Quem chama (o StatusService) é que confere a ordem, a permissão e registra o histórico. */
     public void mudarStatus(Status novoStatus) {

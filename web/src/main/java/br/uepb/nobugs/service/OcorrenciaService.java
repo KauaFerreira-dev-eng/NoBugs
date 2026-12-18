@@ -4,6 +4,7 @@ import br.uepb.nobugs.dto.OcorrenciaRequest;
 import br.uepb.nobugs.exception.AcessoNegadoException;
 import br.uepb.nobugs.exception.RecursoNaoEncontradoException;
 import br.uepb.nobugs.exception.RegraDeNegocioException;
+import br.uepb.nobugs.model.Bairro;
 import br.uepb.nobugs.model.HistoricoReatribuicao;
 import br.uepb.nobugs.model.Ocorrencia;
 import br.uepb.nobugs.model.Orgao;
@@ -23,19 +24,23 @@ public class OcorrenciaService {
     private final OcorrenciaRepository repository;
     private final HistoricoReatribuicaoRepository historicoRepository;
     private final UsuarioService usuarioService;
+    private final BairroService bairroService;
 
     public OcorrenciaService(OcorrenciaRepository repository,
                              HistoricoReatribuicaoRepository historicoRepository,
-                             UsuarioService usuarioService) {
+                             UsuarioService usuarioService,
+                             BairroService bairroService) {
         this.repository = repository;
         this.historicoRepository = historicoRepository;
         this.usuarioService = usuarioService;
+        this.bairroService = bairroService;
     }
 
     /** Salva a ocorrência do usuário logado e gera o número de protocolo (ex.: CO-2026-00001). */
     @Transactional
     public Ocorrencia registrar(OcorrenciaRequest request, String emailDoAutor) {
         Usuario autor = usuarioService.buscarPorEmail(emailDoAutor);
+        Bairro bairro = bairroService.buscarAtivo(request.bairroId());
         String endereco = request.endereco() == null || request.endereco().isBlank()
                 ? null
                 : request.endereco().trim();
@@ -45,7 +50,8 @@ public class OcorrenciaService {
                 endereco,
                 request.latitude(),
                 request.longitude(),
-                autor);
+                autor,
+                bairro);
         ocorrencia = repository.save(ocorrencia);
         ocorrencia.setProtocolo(String.format("CO-%d-%05d", ocorrencia.getCriadoEm().getYear(), ocorrencia.getId()));
         return ocorrencia;

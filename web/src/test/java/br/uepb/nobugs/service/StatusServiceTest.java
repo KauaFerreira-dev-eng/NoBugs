@@ -44,7 +44,7 @@ class StatusServiceTest {
         service = new StatusService(repository, historico, notificacoes, usuarios);
 
         Usuario morador = new Usuario("Ana", "ana@exemplo.com", "hash", Papel.MORADOR);
-        buraco = new Ocorrencia("Buraco na rua", Categoria.BURACO, "Rua A", null, null, morador);
+        buraco = new Ocorrencia("Buraco na rua", Categoria.BURACO, "Rua A", null, null, morador, null);
         when(repository.findById(1L)).thenReturn(Optional.of(buraco));
     }
 

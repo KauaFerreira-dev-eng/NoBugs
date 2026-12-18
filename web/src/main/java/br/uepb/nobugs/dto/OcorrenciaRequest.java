@@ -17,7 +17,10 @@ public record OcorrenciaRequest(
 
         String endereco,
         Double latitude,
-        Double longitude) {
+        Double longitude,
+
+        @NotNull(message = "O bairro é obrigatório")
+        Long bairroId) {
 
     /** RF02: precisa ter o endereço digitado OU as coordenadas do GPS. */
     @AssertTrue(message = "Informe a localização: permita o acesso ao GPS ou digite o endereço")

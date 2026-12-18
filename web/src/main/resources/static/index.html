@@ -182,6 +182,10 @@
               <button type="button" class="btn secundario" id="gps">Usar minha localização</button>
             </div>
             <div class="erro-campo" id="erro-localizacao" role="alert"></div>
+            <label for="bairro">Bairro *</label>
+            <select id="bairro"><option value="">Selecione...</option></select>
+            <div class="dica" id="dica-bairro">Escolha o bairro. Se a localização conseguir identificá-lo, ele já vem preenchido.</div>
+            <div class="erro-campo" id="erro-bairro" role="alert"></div>
             <div id="local" role="status" aria-live="polite"></div>
             <div id="mapa" aria-label="Mapa para conferir a localização"></div>
           </section>
@@ -206,6 +210,7 @@
               <dt>Categoria</dt><dd id="rev-categoria"></dd>
               <dt>Descrição</dt><dd id="rev-descricao"></dd>
               <dt>Endereço</dt><dd id="rev-endereco"></dd>
+              <dt>Bairro</dt><dd id="rev-bairro"></dd>
               <dt>Coordenadas</dt><dd id="rev-coordenadas"></dd>
             </dl>
           </section>
@@ -236,6 +241,17 @@
         </div>
         <div id="resultado-orgao" role="status"></div>
         <div id="lista-orgao"></div>
+        <div id="bloco-bairros" hidden>
+          <h3>Bairros da cidade</h3>
+          <p class="dica">Cadastre os bairros antes de liberar o registro. Bairro desativado sai da escolha, mas as ocorrências antigas continuam ligadas a ele.</p>
+          <form id="form-bairro" class="reatribuir" novalidate>
+            <input id="bairro-nome" placeholder="Nome do bairro" maxlength="80" aria-label="Nome do bairro">
+            <input id="bairro-cidade" placeholder="Cidade" maxlength="80" aria-label="Cidade do bairro">
+            <button type="submit" class="btn primario pequeno">Cadastrar bairro</button>
+          </form>
+          <div id="resultado-bairro" role="status"></div>
+          <div id="lista-bairros"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -259,7 +275,11 @@
     const $ = (id) => document.getElementById(id);
     let usuarioAtual = null;
     let orgaos = [];                      // [{codigo, nome}] vindos de /ocorrencias/orgaos
+    let bairroAutomatico = '';            // bairro que a sugestão pela localização preencheu
+    let ultimaSugestao = null;            // {nome, cidade} vindo do mapa, guardado caso a lista ainda esteja carregando
     const nomeOrgao = (codigo) => (orgaos.find(o => o.codigo === codigo) || {}).nome || codigo;
+    const NOMES_STATUS = { REGISTRADA: 'Registrada', EM_ANALISE: 'Em análise', EM_ANDAMENTO: 'Em andamento', RESOLVIDA: 'Resolvida' };
+    const PROXIMO_STATUS = { REGISTRADA: 'EM_ANALISE', EM_ANALISE: 'EM_ANDAMENTO', EM_ANDAMENTO: 'RESOLVIDA', RESOLVIDA: null };
     const ehDoOrgao = () => usuarioAtual && ['ORGAO', 'ADMIN'].includes(usuarioAtual.papel);
 
     /* ---------- chamadas à API (erro padrão: codigo, mensagem, campos) ---------- */
@@ -314,6 +334,7 @@
       if (!iniciado) { iniciado = true; carregarCategorias(); iniciarMapa(); }
       irParaEtapa(1);
       carregarOrgaos().then(() => { carregarLista(); prepararAreaDoOrgao(); });
+      carregarBairros();
       capturarLocalizacao();   // critério do card: preencher a localização automaticamente ao abrir a tela
     }
 
@@ -393,9 +414,11 @@
         topo.append(prot, selo);
         const desc = document.createElement('p'); desc.textContent = o.descricao;
         const meta = document.createElement('p'); meta.className = 'meta';
-        meta.textContent = `${o.categoria} · órgão: ${nomeOrgao(o.orgao)}` + (o.endereco ? ` · ${o.endereco}` : '');
-        item.append(topo, desc, meta);
+        meta.textContent = `${o.categoria} · órgão: ${nomeOrgao(o.orgao)}` + (o.bairro ? ` · bairro: ${o.bairro}` : '') + (o.endereco ? ` · ${o.endereco}` : '');
+        const histStatus = document.createElement('span'); histStatus.className = 'meta historico';
+        item.append(topo, desc, meta, histStatus);
         lista.appendChild(item);
+        carregarHistoricoStatus(o.id, histStatus);
       });
     }
 
@@ -421,6 +444,8 @@
           filtro.appendChild(op);
         });
       }
+      $('bloco-bairros').hidden = usuarioAtual.papel !== 'ADMIN';
+      carregarBairrosAdmin();
       carregarListaOrgao();
     }
 
@@ -445,7 +470,7 @@
         topo.append(prot, selo);
         const desc = document.createElement('p'); desc.textContent = o.descricao;
         const meta = document.createElement('p'); meta.className = 'meta';
-        meta.textContent = `${o.categoria} · órgão: ${nomeOrgao(o.orgao)}` + (o.endereco ? ` · ${o.endereco}` : '');
+        meta.textContent = `${o.categoria} · órgão: ${nomeOrgao(o.orgao)}` + (o.bairro ? ` · bairro: ${o.bairro}` : '') + (o.endereco ? ` · ${o.endereco}` : '');
 
         const linha = document.createElement('div'); linha.className = 'reatribuir';
         const sel = document.createElement('select');
@@ -461,10 +486,26 @@
         btn.addEventListener('click', () => reatribuir(o.id, sel.value));
         linha.append(sel, btn);
 
+        const linhaStatus = document.createElement('div'); linhaStatus.className = 'reatribuir';
+        const proximo = PROXIMO_STATUS[o.status];
+        if (proximo) {
+          const btnStatus = document.createElement('button');
+          btnStatus.type = 'button'; btnStatus.className = 'btn primario pequeno';
+          btnStatus.textContent = `Avançar para ${NOMES_STATUS[proximo]}`;
+          btnStatus.addEventListener('click', () => mudarStatus(o.id, proximo));
+          linhaStatus.appendChild(btnStatus);
+        } else {
+          const fim = document.createElement('span'); fim.className = 'meta';
+          fim.textContent = 'Ocorrência resolvida: o status não muda mais.';
+          linhaStatus.appendChild(fim);
+        }
+
         const hist = document.createElement('span'); hist.className = 'meta historico';
-        item.append(topo, desc, meta, linha, hist);
+        const histStatus = document.createElement('span'); histStatus.className = 'meta historico';
+        item.append(topo, desc, meta, linhaStatus, linha, hist, histStatus);
         lista.appendChild(item);
         carregarHistorico(o.id, hist);
+        carregarHistoricoStatus(o.id, histStatus);
       });
     }
 
@@ -472,8 +513,31 @@
       const r = await api(`/ocorrencias/${id}/historico`);
       if (!r.ok || r.dados.length === 0) return;
       const t = r.dados[0];
-      elemento.textContent = `Última troca: ${nomeOrgao(t.orgaoAnterior)} → ${nomeOrgao(t.orgaoNovo)}`
+      elemento.textContent = `Última troca de órgão: ${nomeOrgao(t.orgaoAnterior)} → ${nomeOrgao(t.orgaoNovo)}`
         + ` por ${t.autor} em ${new Date(t.dataHora).toLocaleString('pt-BR')}`;
+    }
+
+    /* histórico de status (cronológico). Morador e órgão consultam; o morador só vê as próprias. */
+    async function carregarHistoricoStatus(id, elemento) {
+      const r = await api(`/ocorrencias/${id}/historico-status`);
+      if (!r.ok) return;
+      if (r.dados.length === 0) { elemento.textContent = 'Status: ainda sem mudanças.'; return; }
+      elemento.textContent = 'Histórico de status: ' + r.dados.map(h =>
+        `${NOMES_STATUS[h.statusAnterior]} → ${NOMES_STATUS[h.statusNovo]}`
+        + ` por ${h.autor} em ${new Date(h.dataHora).toLocaleString('pt-BR')}`).join(' · ');
+    }
+
+    async function mudarStatus(id, novoStatus) {
+      const r = await api(`/ocorrencias/${id}/status`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: novoStatus })
+      });
+      if (r.ok) {
+        mensagem('resultado-orgao', 'sucesso', `Ocorrência ${r.dados.protocolo} agora está: ${NOMES_STATUS[r.dados.status]}.`);
+        carregarListaOrgao();
+        carregarLista();
+      } else {
+        mensagem('resultado-orgao', 'erro', textoDoErro(r.dados));
+      }
     }
 
     async function reatribuir(id, orgao) {
@@ -515,8 +579,10 @@
     function validarEtapa(n) {
       if (n === 1) {
         const tem = $('endereco').value.trim() !== '' || (latitude !== null && longitude !== null);
+        const okBairro = $('bairro').value !== '';
         marcarErro('endereco', 'erro-localizacao', tem ? '' : 'Informe a localização: use o GPS, clique no mapa ou digite o endereço.');
-        return tem;
+        marcarErro('bairro', 'erro-bairro', okBairro ? '' : 'Escolha o bairro da ocorrência.');
+        return tem && okBairro;
       }
       if (n === 2) {
         const okCat = $('categoria').value !== '';
@@ -533,6 +599,8 @@
       $('rev-categoria').textContent = op ? op.textContent : '';
       $('rev-descricao').textContent = $('descricao').value.trim();
       $('rev-endereco').textContent = $('endereco').value.trim() || 'Não informado (usaremos as coordenadas)';
+      const opBairro = $('bairro').selectedOptions[0];
+      $('rev-bairro').textContent = opBairro && opBairro.value ? opBairro.textContent : '';
       $('rev-coordenadas').textContent = latitude !== null
         ? `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`
         : 'Sem coordenadas (endereço digitado)';
@@ -579,7 +647,7 @@
         const bairro = a.suburb || a.neighbourhood || a.quarter || '';
         const cidade = a.city || a.town || a.village || a.municipality || '';
         const texto = [rua, bairro, cidade, a.state].filter(Boolean).join(' - ');
-        return texto ? texto.slice(0, 200) : null;
+        return texto ? { texto: texto.slice(0, 200), bairro, cidade } : null;
       } catch (e) {
         return null;
       }
@@ -608,13 +676,14 @@
       mensagem('local', r.classe, r.texto + ' Confira no mapa e, se estiver errado, clique ou arraste o marcador.', 'Abrir em outra aba', mapaUrl);
 
       const minha = ++seqEndereco;
-      const endereco = await buscarEndereco(lat, lon);
-      if (minha !== seqEndereco || !endereco) return;
+      const achado = await buscarEndereco(lat, lon);
+      if (minha !== seqEndereco || !achado) return;
       const campo = $('endereco');
       if (manual || campo.value.trim() === '' || campo.value === enderecoAutomatico) {
-        campo.value = endereco;
-        enderecoAutomatico = endereco;
+        campo.value = achado.texto;
+        enderecoAutomatico = achado.texto;
       }
+      sugerirBairro(achado.bairro ? { nome: achado.bairro, cidade: achado.cidade } : null);
     }
 
     // Combina uma leitura rápida (rede) com o GPS de alta precisão e fica com a mais precisa em até 10 s.
@@ -676,6 +745,101 @@
       }
     });
 
+    /* ---------- bairros: escolha do morador (com sugestão pela localização) e cadastro do administrador ---------- */
+    const normalizarTexto = (t) => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+    async function carregarBairros() {
+      const r = await api('/bairros');
+      if (!r.ok) return;
+      const sel = $('bairro');
+      const atual = sel.value;
+      sel.innerHTML = '';
+      const vazio = document.createElement('option');
+      vazio.value = ''; vazio.textContent = 'Selecione...';
+      sel.appendChild(vazio);
+      r.dados.forEach(b => {
+        const op = document.createElement('option');
+        op.value = b.id; op.textContent = `${b.nome} - ${b.cidade}`;
+        op.dataset.nome = b.nome; op.dataset.cidade = b.cidade;
+        sel.appendChild(op);
+      });
+      sel.value = atual;   // mantém a escolha que o morador já fez
+      if (r.dados.length === 0) {
+        $('dica-bairro').textContent = 'Nenhum bairro cadastrado ainda. Peça ao administrador para cadastrar.';
+      } else if (ultimaSugestao) {
+        sugerirBairro(ultimaSugestao);
+      }
+    }
+
+    // Sugere o bairro que o mapa identificou. Não troca a escolha manual do morador.
+    function sugerirBairro(sugestao) {
+      if (!sugestao || !sugestao.nome) return;
+      ultimaSugestao = sugestao;
+      const sel = $('bairro');
+      const alvo = normalizarTexto(sugestao.nome);
+      const cidadeAlvo = normalizarTexto(sugestao.cidade);
+      const op = [...sel.options].find(o => o.value && normalizarTexto(o.dataset.nome) === alvo
+                                         && (!cidadeAlvo || normalizarTexto(o.dataset.cidade) === cidadeAlvo));
+      const dica = $('dica-bairro');
+      if (!op) {
+        if (sel.options.length > 1) dica.textContent = `Não achamos o bairro "${sugestao.nome}" na lista. Escolha o bairro abaixo.`;
+        return;
+      }
+      if (!sel.value || sel.value === bairroAutomatico) {
+        sel.value = op.value;
+        bairroAutomatico = op.value;
+        marcarErro('bairro', 'erro-bairro', '');
+      }
+      if (sel.value === op.value) dica.textContent = `Bairro sugerido pela localização: ${op.dataset.nome}. Confira se está certo.`;
+    }
+
+    async function carregarBairrosAdmin() {
+      if (!usuarioAtual || usuarioAtual.papel !== 'ADMIN') return;
+      const r = await api('/bairros/todos');
+      const lista = $('lista-bairros'); lista.innerHTML = '';
+      if (!r.ok) return;
+      r.dados.forEach(b => {
+        const linha = document.createElement('div'); linha.className = 'reatribuir';
+        const texto = document.createElement('span');
+        texto.textContent = `${b.nome} - ${b.cidade}` + (b.ativo ? '' : ' (desativado)');
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'btn secundario pequeno';
+        btn.textContent = b.ativo ? 'Desativar' : 'Reativar';
+        btn.addEventListener('click', () => alterarBairro(b.id, !b.ativo));
+        linha.append(texto, btn);
+        lista.appendChild(linha);
+      });
+    }
+
+    async function alterarBairro(id, ativar) {
+      const r = await api(`/bairros/${id}/${ativar ? 'reativar' : 'desativar'}`, { method: 'PATCH' });
+      if (r.ok) {
+        mensagem('resultado-bairro', 'sucesso', ativar
+          ? 'Bairro reativado: ele volta a aparecer na escolha.'
+          : 'Bairro desativado: sai da escolha, mas as ocorrências antigas continuam ligadas a ele.');
+      } else {
+        mensagem('resultado-bairro', 'erro', textoDoErro(r.dados));
+      }
+      carregarBairrosAdmin();
+      carregarBairros();
+    }
+
+    $('form-bairro').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const r = await api('/bairros', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome: $('bairro-nome').value, cidade: $('bairro-cidade').value })
+      });
+      if (r.ok) {
+        mensagem('resultado-bairro', 'sucesso', `Bairro ${r.dados.nome} cadastrado.`);
+        $('form-bairro').reset();
+        carregarBairrosAdmin();
+        carregarBairros();
+      } else {
+        mensagem('resultado-bairro', 'erro', textoDoErro(r.dados));
+      }
+    });
+
     /* ---------- envio da ocorrência ---------- */
     $('form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -685,7 +849,8 @@
         descricao: $('descricao').value,
         categoria: $('categoria').value || null,
         endereco: $('endereco').value,
-        latitude, longitude
+        latitude, longitude,
+        bairroId: $('bairro').value ? Number($('bairro').value) : null
       };
       const r = await api('/ocorrencias', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo)
@@ -693,6 +858,8 @@
       if (r.ok) {
         $('form').reset();
         latitude = longitude = precisaoAtual = null; enderecoAutomatico = '';
+        bairroAutomatico = ''; ultimaSugestao = null;
+        $('dica-bairro').textContent = 'Escolha o bairro. Se a localização conseguir identificá-lo, ele já vem preenchido.';
         $('contador').textContent = '0';
         mensagem('local', '', '');
         if (marcador && mapa) { mapa.removeLayer(marcador); marcador = null; }

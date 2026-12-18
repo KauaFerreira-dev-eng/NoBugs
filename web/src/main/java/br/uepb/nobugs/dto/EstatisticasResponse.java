@@ -13,5 +13,6 @@ public record EstatisticasResponse(
         Map<String, Long> porCategoria,
         Map<String, Long> porOrgao,
         Map<String, Long> porRisco,
+        Map<String, Long> porBairro,
         Map<String, Long> porDia) {
 }

@@ -31,6 +31,7 @@ class OcorrenciaServiceTest {
     private HistoricoReatribuicaoRepository historico;
     private UsuarioService usuarios;
     private OcorrenciaService service;
+    private BairroService bairros;
     private Ocorrencia buraco;   // órgão: OBRAS
 
     @BeforeEach
@@ -38,10 +39,11 @@ class OcorrenciaServiceTest {
         repository = mock(OcorrenciaRepository.class);
         historico = mock(HistoricoReatribuicaoRepository.class);
         usuarios = mock(UsuarioService.class);
-        service = new OcorrenciaService(repository, historico, usuarios);
+        bairros = mock(BairroService.class);
+        service = new OcorrenciaService(repository, historico, usuarios, bairros);
 
         Usuario morador = new Usuario("Ana", "ana@exemplo.com", "hash", Papel.MORADOR);
-        buraco = new Ocorrencia("Buraco na rua", Categoria.BURACO, "Rua A", null, null, morador);
+        buraco = new Ocorrencia("Buraco na rua", Categoria.BURACO, "Rua A", null, null, morador, null);
         when(repository.findById(1L)).thenReturn(Optional.of(buraco));
     }
 
@@ -98,7 +100,7 @@ class OcorrenciaServiceTest {
     @Test
     void orgaoListaSoAsOcorrenciasDoProprioOrgao() {
         Usuario morador = new Usuario("Ana", "ana@exemplo.com", "hash", Papel.MORADOR);
-        Ocorrencia lixo = new Ocorrencia("Lixo", Categoria.LIXO, "Rua B", null, null, morador);
+        Ocorrencia lixo = new Ocorrencia("Lixo", Categoria.LIXO, "Rua B", null, null, morador, null);
         when(repository.findByOrgao(Orgao.OBRAS)).thenReturn(List.of(buraco));
         logadoComo("obras", Papel.ORGAO, Orgao.OBRAS);
 
@@ -111,12 +113,23 @@ class OcorrenciaServiceTest {
     @Test
     void administradorListaTodasEPodeFiltrarPorOrgao() {
         Usuario morador = new Usuario("Ana", "ana@exemplo.com", "hash", Papel.MORADOR);
-        Ocorrencia lixo = new Ocorrencia("Lixo", Categoria.LIXO, "Rua B", null, null, morador);
+        Ocorrencia lixo = new Ocorrencia("Lixo", Categoria.LIXO, "Rua B", null, null, morador, null);
         when(repository.findAll()).thenReturn(List.of(buraco, lixo));
         when(repository.findByOrgao(Orgao.LIMPEZA_URBANA)).thenReturn(List.of(lixo));
         logadoComo("admin", Papel.ADMIN, null);
 
         assertEquals(2, service.listar(null, "admin").size());
         assertEquals(1, service.listar(Orgao.LIMPEZA_URBANA, "admin").size());
+    }
+
+    @Test
+    void recusaRegistrarOcorrenciaEmBairroDesativado() {
+        Usuario morador = new Usuario("Ana", "ana@exemplo.com", "hash", Papel.MORADOR);
+        when(usuarios.buscarPorEmail("ana@exemplo.com")).thenReturn(morador);
+        when(bairros.buscarAtivo(7L)).thenThrow(new RegraDeNegocioException("Este bairro está desativado."));
+        var pedido = new br.uepb.nobugs.dto.OcorrenciaRequest("Lixo", Categoria.LIXO, "Rua B", null, null, 7L);
+
+        assertThrows(RegraDeNegocioException.class, () -> service.registrar(pedido, "ana@exemplo.com"));
+        verify(repository, never()).save(any(Ocorrencia.class));
     }
 }

@@ -27,37 +27,37 @@ class OcorrenciaRequestTest {
 
     @Test
     void aceitaOcorrenciaCompletaComEndereco() {
-        var r = new OcorrenciaRequest("Buraco grande na rua", Categoria.BURACO, "Rua das Flores, 10", null, null);
+        var r = new OcorrenciaRequest("Buraco grande na rua", Categoria.BURACO, "Rua das Flores, 10", null, null, 1L);
         assertTrue(validar(r).isEmpty());
     }
 
     @Test
     void aceitaOcorrenciaSoComCoordenadas() {
-        var r = new OcorrenciaRequest("Poste apagado", Categoria.ILUMINACAO, null, -7.23, -35.88);
+        var r = new OcorrenciaRequest("Poste apagado", Categoria.ILUMINACAO, null, -7.23, -35.88, 1L);
         assertTrue(validar(r).isEmpty());
     }
 
     @Test
     void rejeitaDescricaoVazia() {
-        var r = new OcorrenciaRequest("   ", Categoria.LIXO, "Rua A", null, null);
+        var r = new OcorrenciaRequest("   ", Categoria.LIXO, "Rua A", null, null, 1L);
         assertEquals(1, validar(r).size());
     }
 
     @Test
     void rejeitaDescricaoComMaisDe500Caracteres() {
-        var r = new OcorrenciaRequest("x".repeat(501), Categoria.LIXO, "Rua A", null, null);
+        var r = new OcorrenciaRequest("x".repeat(501), Categoria.LIXO, "Rua A", null, null, 1L);
         assertEquals(1, validar(r).size());
     }
 
     @Test
     void rejeitaSemCategoria() {
-        var r = new OcorrenciaRequest("Lixo na calçada", null, "Rua A", null, null);
+        var r = new OcorrenciaRequest("Lixo na calçada", null, "Rua A", null, null, 1L);
         assertEquals(1, validar(r).size());
     }
 
     @Test
     void rejeitaSemLocalizacao() {
-        var r = new OcorrenciaRequest("Lixo na calçada", Categoria.LIXO, " ", null, null);
+        var r = new OcorrenciaRequest("Lixo na calçada", Categoria.LIXO, " ", null, null, 1L);
         assertEquals(1, validar(r).size());
     }
 }
