@@ -51,6 +51,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/ocorrencias").hasAnyRole("ORGAO", "ADMIN")
                 .requestMatchers(HttpMethod.GET, "/ocorrencias/*/historico").hasAnyRole("ORGAO", "ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/ocorrencias/*/orgao").hasAnyRole("ORGAO", "ADMIN")
+                // mudança de status: só órgão e admin (o morador consulta o histórico em /historico-status, que só exige login)
+                .requestMatchers(HttpMethod.PATCH, "/ocorrencias/*/status").hasAnyRole("ORGAO", "ADMIN")
                 .requestMatchers("/estatisticas").hasAnyRole("ORGAO", "ADMIN")
                 // todo o resto exige estar logado
                 .anyRequest().authenticated())

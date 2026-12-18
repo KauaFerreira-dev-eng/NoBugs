@@ -88,6 +88,11 @@ public class Ocorrencia {
     public LocalDateTime getCriadoEm() { return criadoEm; }
     public Usuario getAutor() { return autor; }
 
+    /** Troca o status. Quem chama (o StatusService) é que confere a ordem, a permissão e registra o histórico. */
+    public void mudarStatus(Status novoStatus) {
+        this.status = novoStatus;
+    }
+
     /** Troca o órgão responsável. Quem chama (o service) é que confere permissão e registra o histórico. */
     public void reatribuirOrgao(Orgao novoOrgao) {
         this.orgao = novoOrgao;
