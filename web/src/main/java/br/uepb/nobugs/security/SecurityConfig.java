@@ -37,10 +37,10 @@ public class SecurityConfig {
             // CSRF desligado por simplicidade: o cookie de sessão usa SameSite=Strict (ver application.properties).
             .csrf(csrf -> csrf.disable())
             // ===== CONSOLE DO H2 (1 de 2): para LIGAR tire o // da linha de baixo; para DESLIGAR ponha // =====
-            .headers(h -> h.frameOptions(f -> f.sameOrigin()))
+            //.headers(h -> h.frameOptions(f -> f.sameOrigin()))
             .authorizeHttpRequests(auth -> auth
                 // ===== CONSOLE DO H2 (2 de 2): para LIGAR tire o // da linha de baixo; para DESLIGAR ponha // =====
-                .requestMatchers("/h2-console/**").permitAll()
+                //.requestMatchers("/h2-console/**").permitAll()
                 // públicas: a tela, o login e o cadastro
                 .requestMatchers("/", "/index.html", "/saude", "/auth/login", "/auth/cadastro").permitAll()
                 // o painel é só a "casca" da tela: quem protege os números é o /estatisticas (exige login e papel)
