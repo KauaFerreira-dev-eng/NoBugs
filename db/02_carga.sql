@@ -2,151 +2,220 @@
 -- NoBugs / Cidade Ouve — Entrega 3: 02_carga.sql
 -- Dados FICTÍCIOS para teste. Rodar depois do 01_schema.sql, em banco vazio.
 --
--- Os ids não são informados: o banco os gera na ordem dos INSERTs
--- (1, 2, 3...). Assim a sequência do banco fica correta e a aplicação
--- Spring Boot não colide com ids já usados quando inserir novos registros.
--- Os comentários "-- id n" mostram qual id cada linha recebe.
+-- Os ids não são informados: o banco os gera na ordem dos INSERTs (1, 2, 3...).
+-- Cada tabela tem pelo menos 20 registros.
 -- =====================================================================
 
--- ---------------------------------------------------------------------
--- categoria (5)  — a 5 fica sem nenhuma ocorrência (cardinalidade 0..*)
--- ---------------------------------------------------------------------
-INSERT INTO categoria (nome, descricao) VALUES ('Buraco na via',            'Buracos, afundamentos e danos no pavimento');            -- id 1
-INSERT INTO categoria (nome, descricao) VALUES ('Iluminação pública',       'Poste apagado, lâmpada queimada ou fiação exposta');     -- id 2
-INSERT INTO categoria (nome, descricao) VALUES ('Lixo acumulado',           'Lixo e entulho fora do horário da coleta');              -- id 3
-INSERT INTO categoria (nome, descricao) VALUES ('Saneamento e esgoto',      'Vazamento, esgoto a céu aberto e bueiro entupido');      -- id 4
-INSERT INTO categoria (nome, descricao) VALUES ('Sinalização de trânsito',  'Placa ou semáforo danificado');                          -- id 5
+-- categoria (20)
+INSERT INTO categoria (nome, descricao) VALUES ('Buraco na via', 'Buracos, afundamentos e danos no pavimento');
+INSERT INTO categoria (nome, descricao) VALUES ('Iluminação pública', 'Poste apagado, lâmpada queimada');
+INSERT INTO categoria (nome, descricao) VALUES ('Lixo acumulado', 'Lixo e entulho fora do horário da coleta');
+INSERT INTO categoria (nome, descricao) VALUES ('Saneamento e esgoto', 'Esgoto a céu aberto e vazamento de esgoto');
+INSERT INTO categoria (nome, descricao) VALUES ('Sinalização de trânsito', 'Placa ou semáforo danificado');
+INSERT INTO categoria (nome, descricao) VALUES ('Calçada danificada', 'Piso quebrado ou desnivelado na calçada');
+INSERT INTO categoria (nome, descricao) VALUES ('Falta de pavimentação', 'Rua sem asfalto ou com terra solta');
+INSERT INTO categoria (nome, descricao) VALUES ('Entulho em via pública', 'Restos de obra jogados na rua');
+INSERT INTO categoria (nome, descricao) VALUES ('Árvore com risco de queda', 'Árvore doente ou com galhos ameaçando a via');
+INSERT INTO categoria (nome, descricao) VALUES ('Bueiro entupido', 'Boca de lobo ou bueiro obstruído, com alagamento');
+INSERT INTO categoria (nome, descricao) VALUES ('Vazamento de água', 'Cano rompido ou vazamento visível na via');
+INSERT INTO categoria (nome, descricao) VALUES ('Fiação exposta', 'Fio solto ou exposto em poste ou muro');
+INSERT INTO categoria (nome, descricao) VALUES ('Semáforo com defeito', 'Semáforo apagado ou travado');
+INSERT INTO categoria (nome, descricao) VALUES ('Mato alto em terreno baldio', 'Terreno abandonado com mato alto e lixo');
+INSERT INTO categoria (nome, descricao) VALUES ('Animal morto na via', 'Animal morto na pista, precisa de recolhimento');
+INSERT INTO categoria (nome, descricao) VALUES ('Praça danificada', 'Brinquedos, bancos ou piso quebrados na praça');
+INSERT INTO categoria (nome, descricao) VALUES ('Ponto de ônibus danificado', 'Abrigo quebrado ou sem cobertura');
+INSERT INTO categoria (nome, descricao) VALUES ('Muro ou contenção danificados', 'Muro com risco de desabamento');
+INSERT INTO categoria (nome, descricao) VALUES ('Descarte irregular', 'Lixo despejado em local proibido');
+INSERT INTO categoria (nome, descricao) VALUES ('Outros', 'Problema urbano que não se encaixa nas outras categorias');
 
--- ---------------------------------------------------------------------
--- bairro (6)  — o 6 (Malvinas) fica sem ocorrência
--- ---------------------------------------------------------------------
-INSERT INTO bairro (nome, cidade) VALUES ('Centro',    'Campina Grande');  -- id 1
-INSERT INTO bairro (nome, cidade) VALUES ('Catolé',    'Campina Grande');  -- id 2
-INSERT INTO bairro (nome, cidade) VALUES ('Bodocongó', 'Campina Grande');  -- id 3
-INSERT INTO bairro (nome, cidade) VALUES ('Liberdade', 'Campina Grande');  -- id 4
-INSERT INTO bairro (nome, cidade) VALUES ('Mirante',   'Campina Grande');  -- id 5
-INSERT INTO bairro (nome, cidade) VALUES ('Malvinas',  'Campina Grande');  -- id 6
+-- bairro (20)
+INSERT INTO bairro (nome, cidade) VALUES ('Centro', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Catolé', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Bodocongó', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Liberdade', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Mirante', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Malvinas', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Prata', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Jardim Tavares', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('José Pinheiro', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Santa Rosa', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Serrotão', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Cruzeiro', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Velame', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Pedregal', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Universitário', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Louzeiro', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Tambor', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Estação Velha', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Palmeira', 'Campina Grande');
+INSERT INTO bairro (nome, cidade) VALUES ('Nações', 'Campina Grande');
 
--- ---------------------------------------------------------------------
--- usuario (8) — o hash abaixo é fictício: estes usuários não fazem login
--- ---------------------------------------------------------------------
-INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Administrador do Sistema',   'admin@cidadeouve.example',    '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'ADMINISTRADOR'); -- id 1
-INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Marcos Vinícius Pereira',    'obras@cidadeouve.example',    '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'ORGAO_PUBLICO');  -- id 2
-INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Luciana Barros Nogueira',    'iluminacao@cidadeouve.example','$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'ORGAO_PUBLICO');  -- id 3
-INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Maria das Dores Lima',       'maria.lima@example.com',      '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');        -- id 4
-INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Pedro Henrique Alves',       'pedro.alves@example.com',     '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');        -- id 5
-INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Ana Beatriz Santos',         'ana.santos@example.com',      '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');        -- id 6
-INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Francisco Eudes Costa',      'francisco.costa@example.com', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');        -- id 7
-INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Tereza Cristina Ramos',      'tereza.ramos@example.com',    '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');        -- id 8 (sem ocorrências)
+-- usuario (20): 1 administrador, 5 de órgão público, 14 moradores
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Administrador do Sistema', 'admin@cidadeouve.example', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'ADMINISTRADOR');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Órgão: Obras', 'obras@cidadeouve.example', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'ORGAO_PUBLICO');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Órgão: Iluminação pública', 'iluminaçãopública@cidadeouve.example', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'ORGAO_PUBLICO');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Órgão: Limpeza urbana', 'limpezaurbana@cidadeouve.example', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'ORGAO_PUBLICO');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Órgão: Saneamento', 'saneamento@cidadeouve.example', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'ORGAO_PUBLICO');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Órgão: Triagem', 'triagem@cidadeouve.example', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'ORGAO_PUBLICO');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Maria das Dores Lima', 'maria1@example.com', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Pedro Henrique Alves', 'pedro2@example.com', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Ana Beatriz Santos', 'ana3@example.com', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Francisco Eudes Costa', 'francisco4@example.com', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Tereza Cristina Ramos', 'tereza5@example.com', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('José Carlos Melo', 'josé6@example.com', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Joana Vieira', 'joana7@example.com', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Antônio Rocha', 'antônio8@example.com', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Lúcia Freitas', 'lúcia9@example.com', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Carlos Eduardo Nunes', 'carlos10@example.com', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Patrícia Lopes', 'patrícia11@example.com', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Rafael Barbosa', 'rafael12@example.com', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Juliana Sales', 'juliana13@example.com', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');
+INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES ('Marcos Vinícius Pereira', 'marcos14@example.com', '$2a$10$FICTICIOxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'MORADOR');
 
--- ---------------------------------------------------------------------
--- ocorrencia (8)
--- colunas: protocolo, descricao, data_registro, latitude, longitude,
---          endereco_aproximado, status, risco,
---          categoria_id, bairro_id, usuario_id, ocorrencia_principal_id
--- ---------------------------------------------------------------------
+-- ocorrencia (24): 20 principais e 4 relatos repetidos (ocorrencia_principal_id)
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000001', 'Esgoto a céu aberto e vazamento de esgoto. Local: próximo ao número 260 da João Pessoa.', TIMESTAMP '2026-09-12 17:00:00', -7.239956, -35.881859, 'Rua João Pessoa, Centro, Campina Grande - PB', 'RESOLVIDA', 'ALTO', 4, 1, 18, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000002', 'Terreno abandonado com mato alto e lixo. Local: próximo ao número 233 da Aprígio Veloso.', TIMESTAMP '2026-11-23 19:00:00', -7.239530, -35.887909, 'Rua Aprígio Veloso, Catolé, Campina Grande - PB', 'EM_ANDAMENTO', 'ALTO', 14, 2, 7, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000003', 'Muro com risco de desabamento. Local: próximo ao número 613 da Dom Pedro II.', TIMESTAMP '2026-11-29 14:00:00', -7.237481, -35.875881, 'Rua Dom Pedro II, Pedregal, Campina Grande - PB', 'RESOLVIDA', 'BAIXO', 18, 14, 10, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000004', 'Cano rompido ou vazamento visível na via. Local: próximo ao número 791 da Major Veneziano.', TIMESTAMP '2026-11-17 12:00:00', -7.234853, -35.910826, 'Rua Major Veneziano, José Pinheiro, Campina Grande - PB', 'EM_ANALISE', 'MEDIO', 11, 9, 9, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000005', 'Poste apagado, lâmpada queimada. Local: próximo ao número 397 da Floriano Peixoto.', TIMESTAMP '2026-11-13 11:00:00', -7.246454, -35.901807, 'Rua Floriano Peixoto, Universitário, Campina Grande - PB', 'EM_ANDAMENTO', 'MEDIO', 2, 15, 15, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000006', 'Lixo e entulho fora do horário da coleta. Local: próximo ao número 801 da Edvaldo Mota.', TIMESTAMP '2026-10-19 12:00:00', -7.236978, -35.911409, 'Rua Edvaldo Mota, Catolé, Campina Grande - PB', 'EM_ANALISE', 'BAIXO', 3, 2, 17, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000007', 'Animal morto na pista, precisa de recolhimento. Local: próximo ao número 373 da Rio Branco.', TIMESTAMP '2026-09-10 17:00:00', -7.240572, -35.902986, NULL, 'RESOLVIDA', 'ALTO', 15, 12, 9, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000008', 'Piso quebrado ou desnivelado na calçada. Local: próximo ao número 177 da Edvaldo Mota.', TIMESTAMP '2026-11-11 11:00:00', -7.229198, -35.902852, 'Rua Edvaldo Mota, Estação Velha, Campina Grande - PB', 'RESOLVIDA', 'ALTO', 6, 18, 18, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000009', 'Cano rompido ou vazamento visível na via. Local: próximo ao número 834 da Severino Cruz.', TIMESTAMP '2026-12-01 13:00:00', -7.235805, -35.902952, 'Rua Severino Cruz, Catolé, Campina Grande - PB', 'EM_ANALISE', 'ALTO', 11, 2, 10, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000010', 'Rua sem asfalto ou com terra solta. Local: próximo ao número 156 da Dom Pedro II.', TIMESTAMP '2026-12-05 17:00:00', -7.238080, -35.903902, 'Rua Dom Pedro II, Louzeiro, Campina Grande - PB', 'EM_ANDAMENTO', 'MEDIO', 7, 16, 13, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000011', 'Terreno abandonado com mato alto e lixo. Local: próximo ao número 234 da Rio Branco.', TIMESTAMP '2026-09-15 10:00:00', -7.205120, -35.908775, 'Rua Rio Branco, Palmeira, Campina Grande - PB', 'EM_ANDAMENTO', 'BAIXO', 14, 19, 13, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000012', 'Piso quebrado ou desnivelado na calçada. Local: próximo ao número 404 da Aprígio Veloso.', TIMESTAMP '2026-09-02 18:00:00', -7.232827, -35.870175, 'Rua Aprígio Veloso, Pedregal, Campina Grande - PB', 'EM_ANDAMENTO', 'ALTO', 6, 14, 16, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000013', 'Esgoto a céu aberto e vazamento de esgoto. Local: próximo ao número 797 da João Pessoa.', TIMESTAMP '2026-09-01 19:00:00', -7.221157, -35.909980, NULL, 'EM_ANDAMENTO', 'MEDIO', 4, 18, 19, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000014', 'Árvore doente ou com galhos ameaçando a via. Local: próximo ao número 529 da Manoel Pereira de Araújo.', TIMESTAMP '2026-11-04 17:00:00', -7.208932, -35.875827, 'Rua Manoel Pereira de Araújo, Tambor, Campina Grande - PB', 'EM_ANALISE', 'ALTO', 9, 17, 19, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000015', 'Rua sem asfalto ou com terra solta. Local: próximo ao número 562 da Manoel Pereira de Araújo.', TIMESTAMP '2026-10-12 15:00:00', -7.207093, -35.873490, 'Rua Manoel Pereira de Araújo, Mirante, Campina Grande - PB', 'RESOLVIDA', 'ALTO', 7, 5, 12, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000016', 'Buracos, afundamentos e danos no pavimento. Local: próximo ao número 255 da Solon de Lucena.', TIMESTAMP '2026-12-03 15:00:00', -7.247393, -35.875490, 'Rua Solon de Lucena, Liberdade, Campina Grande - PB', 'RESOLVIDA', 'BAIXO', 1, 4, 12, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000017', 'Lixo e entulho fora do horário da coleta. Local: próximo ao número 141 da Getúlio Vargas.', TIMESTAMP '2026-11-17 14:00:00', -7.220311, -35.872392, 'Rua Getúlio Vargas, Estação Velha, Campina Grande - PB', 'EM_ANALISE', 'ALTO', 3, 18, 19, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000018', 'Rua sem asfalto ou com terra solta. Local: próximo ao número 740 da Major Veneziano.', TIMESTAMP '2026-11-06 15:00:00', -7.235973, -35.870218, 'Rua Major Veneziano, Estação Velha, Campina Grande - PB', 'RESOLVIDA', 'MEDIO', 7, 18, 19, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000019', 'Esgoto a céu aberto e vazamento de esgoto. Local: próximo ao número 356 da Aprígio Veloso.', TIMESTAMP '2026-09-10 19:00:00', -7.249053, -35.890074, NULL, 'EM_ANDAMENTO', 'BAIXO', 4, 8, 10, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000020', 'Poste apagado, lâmpada queimada. Local: próximo ao número 890 da Severino Cruz.', TIMESTAMP '2026-09-28 16:00:00', -7.235131, -35.891863, 'Rua Severino Cruz, Jardim Tavares, Campina Grande - PB', 'EM_ANALISE', 'MEDIO', 2, 8, 8, NULL);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000021', 'Mesmo problema da ocorrência principal, reportado de novo: poste apagado, lâmpada queimada.', TIMESTAMP '2026-11-15 11:00:00', -7.246280, -35.901779, 'Rua Floriano Peixoto, Universitário, Campina Grande - PB', 'EM_ANDAMENTO', 'ALTO', 2, 15, 19, 5);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000022', 'Mesmo problema da ocorrência principal, reportado de novo: poste apagado, lâmpada queimada.', TIMESTAMP '2026-10-02 16:00:00', -7.235008, -35.891987, 'Rua Severino Cruz, Jardim Tavares, Campina Grande - PB', 'EM_ANALISE', 'MEDIO', 2, 8, 15, 20);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000023', 'Mesmo problema da ocorrência principal, reportado de novo: rua sem asfalto ou com terra solta.', TIMESTAMP '2026-12-06 17:00:00', -7.238116, -35.903756, 'Rua Dom Pedro II, Louzeiro, Campina Grande - PB', 'EM_ANDAMENTO', 'MEDIO', 7, 16, 14, 10);
+INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id) VALUES ('NB-2026-000024', 'Mesmo problema da ocorrência principal, reportado de novo: cano rompido ou vazamento visível na via.', TIMESTAMP '2026-11-19 12:00:00', -7.234762, -35.910706, 'Rua Major Veneziano, José Pinheiro, Campina Grande - PB', 'EM_ANALISE', 'MEDIO', 11, 9, 14, 4);
 
--- id 1: caso feliz completo, já RESOLVIDA
-INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id)
-VALUES ('NB-2026-000001', 'Buraco profundo no meio da rua, em frente ao número 420. Já causou queda de moto.',
-        TIMESTAMP '2026-10-05 08:12:00', -7.229000, -35.881000, 'Rua Maciel Pinheiro, Centro, Campina Grande - PB',
-        'RESOLVIDA', 'ALTO', 1, 1, 4, NULL);
-
--- id 2
-INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id)
-VALUES ('NB-2026-000002', 'Poste apagado há duas semanas, a rua fica totalmente escura à noite.',
-        TIMESTAMP '2026-10-12 19:40:00', -7.241500, -35.887200, 'Rua Severino Cruz, Catolé, Campina Grande - PB',
-        'EM_ANDAMENTO', 'MEDIO', 2, 2, 5, NULL);
-
--- id 3
-INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id)
-VALUES ('NB-2026-000003', 'Entulho e sacos de lixo acumulados na calçada, perto da escola.',
-        TIMESTAMP '2026-10-20 07:55:00', -7.214800, -35.909900, 'Rua Aprígio Veloso, Bodocongó, Campina Grande - PB',
-        'EM_ANALISE', 'BAIXO', 3, 3, 6, NULL);
-
--- id 4
-INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id)
-VALUES ('NB-2026-000004', 'Esgoto a céu aberto escorrendo pela rua, com mau cheiro forte.',
-        TIMESTAMP '2026-11-03 18:20:00', -7.236100, -35.874300, 'Rua Manoel Pereira de Araújo, Liberdade, Campina Grande - PB',
-        'REGISTRADA', 'ALTO', 4, 4, 7, NULL);
-
--- id 5: ocorrência principal de um grupo de relatos repetidos
-INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id)
-VALUES ('NB-2026-000005', 'Buraco grande na avenida, os carros desviam para a outra faixa.',
-        TIMESTAMP '2026-11-08 09:05:00', -7.217100, -35.882500, 'Avenida Floriano Peixoto, Centro, Campina Grande - PB',
-        'EM_ANALISE', 'ALTO', 1, 1, 4, NULL);
-
--- id 6: EXCEÇÃO 1 — relato repetido do mesmo buraco, vinculado à ocorrência 5 (RN04)
-INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id)
-VALUES ('NB-2026-000006', 'Buraco na Floriano Peixoto, perto do banco. Muito perigoso para ciclistas.',
-        TIMESTAMP '2026-11-10 12:15:00', -7.217120, -35.882520, 'Avenida Floriano Peixoto, Centro, Campina Grande - PB',
-        'EM_ANALISE', 'ALTO', 1, 1, 5, 5);
-
--- id 7: EXCEÇÃO 2 — a geocodificação falhou, então não há endereço aproximado
-INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id)
-VALUES ('NB-2026-000007', 'Lâmpada do poste da esquina queimada, a travessia fica no escuro.',
-        TIMESTAMP '2026-11-20 21:00:00', -7.220300, -35.896800, NULL,
-        'REGISTRADA', 'MEDIO', 2, 5, 6, NULL);
-
--- id 8: segunda ocorrência já RESOLVIDA
-INSERT INTO ocorrencia (protocolo, descricao, data_registro, latitude, longitude, endereco_aproximado, status, risco, categoria_id, bairro_id, usuario_id, ocorrencia_principal_id)
-VALUES ('NB-2026-000008', 'Lixo espalhado na calçada da praça, a coleta não passou esta semana.',
-        TIMESTAMP '2026-10-28 10:30:00', -7.231200, -35.879600, 'Praça da Bandeira, Centro, Campina Grande - PB',
-        'RESOLVIDA', 'BAIXO', 3, 1, 7, NULL);
-
--- ---------------------------------------------------------------------
 -- historico_status
--- colunas: ocorrencia_id, status_anterior, status_novo, data_hora, autor_id
--- Toda ocorrência começa com um registro de status_anterior NULL (1..*).
--- ---------------------------------------------------------------------
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (1, NULL, 'REGISTRADA', TIMESTAMP '2026-09-12 17:00:00', 18);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (1, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-09-14 21:00:00', 5);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (1, 'EM_ANALISE', 'EM_ANDAMENTO', TIMESTAMP '2026-09-19 00:00:00', 5);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (1, 'EM_ANDAMENTO', 'RESOLVIDA', TIMESTAMP '2026-09-23 03:00:00', 5);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (2, NULL, 'REGISTRADA', TIMESTAMP '2026-11-23 19:00:00', 7);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (2, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-11-27 03:00:00', 5);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (2, 'EM_ANALISE', 'EM_ANDAMENTO', TIMESTAMP '2026-11-29 05:00:00', 5);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (3, NULL, 'REGISTRADA', TIMESTAMP '2026-11-29 14:00:00', 10);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (3, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-12-03 16:00:00', 4);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (3, 'EM_ANALISE', 'EM_ANDAMENTO', TIMESTAMP '2026-12-04 17:00:00', 4);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (3, 'EM_ANDAMENTO', 'RESOLVIDA', TIMESTAMP '2026-12-05 21:00:00', 4);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (4, NULL, 'REGISTRADA', TIMESTAMP '2026-11-17 12:00:00', 9);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (4, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-11-19 19:00:00', 2);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (5, NULL, 'REGISTRADA', TIMESTAMP '2026-11-13 11:00:00', 15);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (5, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-11-17 19:00:00', 3);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (5, 'EM_ANALISE', 'EM_ANDAMENTO', TIMESTAMP '2026-11-20 02:00:00', 3);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (6, NULL, 'REGISTRADA', TIMESTAMP '2026-10-19 12:00:00', 17);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (6, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-10-20 15:00:00', 4);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (7, NULL, 'REGISTRADA', TIMESTAMP '2026-09-10 17:00:00', 9);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (7, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-09-14 18:00:00', 6);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (7, 'EM_ANALISE', 'EM_ANDAMENTO', TIMESTAMP '2026-09-18 23:00:00', 6);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (7, 'EM_ANDAMENTO', 'RESOLVIDA', TIMESTAMP '2026-09-23 04:00:00', 6);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (8, NULL, 'REGISTRADA', TIMESTAMP '2026-11-11 11:00:00', 18);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (8, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-11-15 19:00:00', 2);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (8, 'EM_ANALISE', 'EM_ANDAMENTO', TIMESTAMP '2026-11-17 23:00:00', 2);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (8, 'EM_ANDAMENTO', 'RESOLVIDA', TIMESTAMP '2026-11-21 03:00:00', 2);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (9, NULL, 'REGISTRADA', TIMESTAMP '2026-12-01 13:00:00', 10);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (9, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-12-02 14:00:00', 2);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (10, NULL, 'REGISTRADA', TIMESTAMP '2026-12-05 17:00:00', 13);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (10, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-12-08 18:00:00', 3);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (10, 'EM_ANALISE', 'EM_ANDAMENTO', TIMESTAMP '2026-12-10 02:00:00', 3);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (11, NULL, 'REGISTRADA', TIMESTAMP '2026-09-15 10:00:00', 13);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (11, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-09-17 11:00:00', 5);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (11, 'EM_ANALISE', 'EM_ANDAMENTO', TIMESTAMP '2026-09-18 14:00:00', 5);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (12, NULL, 'REGISTRADA', TIMESTAMP '2026-09-02 18:00:00', 16);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (12, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-09-03 20:00:00', 2);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (12, 'EM_ANALISE', 'EM_ANDAMENTO', TIMESTAMP '2026-09-06 03:00:00', 2);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (13, NULL, 'REGISTRADA', TIMESTAMP '2026-09-01 19:00:00', 19);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (13, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-09-02 23:00:00', 5);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (13, 'EM_ANALISE', 'EM_ANDAMENTO', TIMESTAMP '2026-09-04 01:00:00', 5);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (14, NULL, 'REGISTRADA', TIMESTAMP '2026-11-04 17:00:00', 19);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (14, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-11-08 23:00:00', 5);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (15, NULL, 'REGISTRADA', TIMESTAMP '2026-10-12 15:00:00', 12);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (15, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-10-15 19:00:00', 3);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (15, 'EM_ANALISE', 'EM_ANDAMENTO', TIMESTAMP '2026-10-18 23:00:00', 3);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (15, 'EM_ANDAMENTO', 'RESOLVIDA', TIMESTAMP '2026-10-22 06:00:00', 3);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (16, NULL, 'REGISTRADA', TIMESTAMP '2026-12-03 15:00:00', 12);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (16, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-12-05 20:00:00', 2);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (16, 'EM_ANALISE', 'EM_ANDAMENTO', TIMESTAMP '2026-12-10 02:00:00', 2);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (16, 'EM_ANDAMENTO', 'RESOLVIDA', TIMESTAMP '2026-12-11 03:00:00', 2);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (17, NULL, 'REGISTRADA', TIMESTAMP '2026-11-17 14:00:00', 19);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (17, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-11-21 16:00:00', 4);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (18, NULL, 'REGISTRADA', TIMESTAMP '2026-11-06 15:00:00', 19);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (18, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-11-07 19:00:00', 3);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (18, 'EM_ANALISE', 'EM_ANDAMENTO', TIMESTAMP '2026-11-10 22:00:00', 3);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (18, 'EM_ANDAMENTO', 'RESOLVIDA', TIMESTAMP '2026-11-14 00:00:00', 3);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (19, NULL, 'REGISTRADA', TIMESTAMP '2026-09-10 19:00:00', 10);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (19, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-09-13 01:00:00', 5);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (19, 'EM_ANALISE', 'EM_ANDAMENTO', TIMESTAMP '2026-09-16 04:00:00', 5);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (20, NULL, 'REGISTRADA', TIMESTAMP '2026-09-28 16:00:00', 8);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (20, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-10-02 21:00:00', 3);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (21, NULL, 'REGISTRADA', TIMESTAMP '2026-11-15 11:00:00', 19);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (21, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-11-16 16:00:00', 3);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (21, 'EM_ANALISE', 'EM_ANDAMENTO', TIMESTAMP '2026-11-17 19:00:00', 3);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (22, NULL, 'REGISTRADA', TIMESTAMP '2026-10-02 16:00:00', 15);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (22, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-10-05 18:00:00', 3);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (23, NULL, 'REGISTRADA', TIMESTAMP '2026-12-06 17:00:00', 14);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (23, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-12-07 20:00:00', 3);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (23, 'EM_ANALISE', 'EM_ANDAMENTO', TIMESTAMP '2026-12-11 01:00:00', 3);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (24, NULL, 'REGISTRADA', TIMESTAMP '2026-11-19 12:00:00', 14);
+INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (24, 'REGISTRADA', 'EM_ANALISE', TIMESTAMP '2026-11-21 18:00:00', 2);
 
--- ocorrência 1 (morador 4; órgão de obras 2)
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (1, NULL,           'REGISTRADA',   TIMESTAMP '2026-10-05 08:12:00', 4);
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (1, 'REGISTRADA',   'EM_ANALISE',   TIMESTAMP '2026-10-06 09:30:00', 2);
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (1, 'EM_ANALISE',   'EM_ANDAMENTO', TIMESTAMP '2026-10-09 14:00:00', 2);
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (1, 'EM_ANDAMENTO', 'RESOLVIDA',    TIMESTAMP '2026-10-15 16:45:00', 2);
-
--- ocorrência 2 (morador 5; órgão de iluminação 3)
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (2, NULL,           'REGISTRADA',   TIMESTAMP '2026-10-12 19:40:00', 5);
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (2, 'REGISTRADA',   'EM_ANALISE',   TIMESTAMP '2026-10-13 10:05:00', 3);
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (2, 'EM_ANALISE',   'EM_ANDAMENTO', TIMESTAMP '2026-10-21 11:20:00', 3);
-
--- ocorrência 3 (morador 6)
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (3, NULL,           'REGISTRADA',   TIMESTAMP '2026-10-20 07:55:00', 6);
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (3, 'REGISTRADA',   'EM_ANALISE',   TIMESTAMP '2026-10-21 08:30:00', 2);
-
--- ocorrência 4 (morador 7): só o registro inicial
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (4, NULL,           'REGISTRADA',   TIMESTAMP '2026-11-03 18:20:00', 7);
-
--- ocorrência 5 (morador 4)
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (5, NULL,           'REGISTRADA',   TIMESTAMP '2026-11-08 09:05:00', 4);
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (5, 'REGISTRADA',   'EM_ANALISE',   TIMESTAMP '2026-11-09 08:40:00', 2);
-
--- ocorrência 6 (morador 5)
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (6, NULL,           'REGISTRADA',   TIMESTAMP '2026-11-10 12:15:00', 5);
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (6, 'REGISTRADA',   'EM_ANALISE',   TIMESTAMP '2026-11-11 08:10:00', 2);
-
--- ocorrência 7 (morador 6): só o registro inicial
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (7, NULL,           'REGISTRADA',   TIMESTAMP '2026-11-20 21:00:00', 6);
-
--- ocorrência 8 (morador 7)
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (8, NULL,           'REGISTRADA',   TIMESTAMP '2026-10-28 10:30:00', 7);
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (8, 'REGISTRADA',   'EM_ANALISE',   TIMESTAMP '2026-10-29 09:00:00', 2);
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (8, 'EM_ANALISE',   'EM_ANDAMENTO', TIMESTAMP '2026-10-30 13:30:00', 2);
-INSERT INTO historico_status (ocorrencia_id, status_anterior, status_novo, data_hora, autor_id) VALUES (8, 'EM_ANDAMENTO', 'RESOLVIDA',    TIMESTAMP '2026-11-04 15:10:00', 2);
-
--- ---------------------------------------------------------------------
 -- notificacao
--- colunas: ocorrencia_id, destinatario_id, mensagem, data_envio, lida
--- O destinatário é sempre o morador que registrou a ocorrência.
--- Há lidas e não lidas; as ocorrências 4 e 7 ainda não geraram aviso.
--- ---------------------------------------------------------------------
-INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (1, 4, 'Sua ocorrência NB-2026-000001 está em análise.',   TIMESTAMP '2026-10-06 09:31:00', TRUE);
-INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (1, 4, 'Sua ocorrência NB-2026-000001 está em andamento.', TIMESTAMP '2026-10-09 14:01:00', TRUE);
-INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (1, 4, 'Sua ocorrência NB-2026-000001 foi resolvida.',      TIMESTAMP '2026-10-15 16:46:00', TRUE);
-INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (2, 5, 'Sua ocorrência NB-2026-000002 está em análise.',   TIMESTAMP '2026-10-13 10:06:00', TRUE);
-INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (2, 5, 'Sua ocorrência NB-2026-000002 está em andamento.', TIMESTAMP '2026-10-21 11:21:00', FALSE);
-INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (3, 6, 'Sua ocorrência NB-2026-000003 está em análise.',   TIMESTAMP '2026-10-21 08:31:00', FALSE);
-INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (5, 4, 'Sua ocorrência NB-2026-000005 está em análise.',   TIMESTAMP '2026-11-09 08:41:00', FALSE);
-INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (6, 5, 'Sua ocorrência NB-2026-000006 está em análise.',   TIMESTAMP '2026-11-11 08:11:00', FALSE);
-INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (8, 7, 'Sua ocorrência NB-2026-000008 foi resolvida.',      TIMESTAMP '2026-11-04 15:11:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (1, 18, 'Sua ocorrência NB-2026-000001 está em análise.', TIMESTAMP '2026-09-14 21:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (1, 18, 'Sua ocorrência NB-2026-000001 está em andamento.', TIMESTAMP '2026-09-19 00:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (1, 18, 'Sua ocorrência NB-2026-000001 foi resolvida.', TIMESTAMP '2026-09-23 03:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (2, 7, 'Sua ocorrência NB-2026-000002 está em análise.', TIMESTAMP '2026-11-27 03:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (2, 7, 'Sua ocorrência NB-2026-000002 está em andamento.', TIMESTAMP '2026-11-29 05:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (3, 10, 'Sua ocorrência NB-2026-000003 está em análise.', TIMESTAMP '2026-12-03 16:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (3, 10, 'Sua ocorrência NB-2026-000003 está em andamento.', TIMESTAMP '2026-12-04 17:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (3, 10, 'Sua ocorrência NB-2026-000003 foi resolvida.', TIMESTAMP '2026-12-05 21:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (4, 9, 'Sua ocorrência NB-2026-000004 está em análise.', TIMESTAMP '2026-11-19 19:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (5, 15, 'Sua ocorrência NB-2026-000005 está em análise.', TIMESTAMP '2026-11-17 19:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (5, 15, 'Sua ocorrência NB-2026-000005 está em andamento.', TIMESTAMP '2026-11-20 02:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (6, 17, 'Sua ocorrência NB-2026-000006 está em análise.', TIMESTAMP '2026-10-20 15:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (7, 9, 'Sua ocorrência NB-2026-000007 está em análise.', TIMESTAMP '2026-09-14 18:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (7, 9, 'Sua ocorrência NB-2026-000007 está em andamento.', TIMESTAMP '2026-09-18 23:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (7, 9, 'Sua ocorrência NB-2026-000007 foi resolvida.', TIMESTAMP '2026-09-23 04:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (8, 18, 'Sua ocorrência NB-2026-000008 está em análise.', TIMESTAMP '2026-11-15 19:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (8, 18, 'Sua ocorrência NB-2026-000008 está em andamento.', TIMESTAMP '2026-11-17 23:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (8, 18, 'Sua ocorrência NB-2026-000008 foi resolvida.', TIMESTAMP '2026-11-21 03:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (9, 10, 'Sua ocorrência NB-2026-000009 está em análise.', TIMESTAMP '2026-12-02 14:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (10, 13, 'Sua ocorrência NB-2026-000010 está em análise.', TIMESTAMP '2026-12-08 18:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (10, 13, 'Sua ocorrência NB-2026-000010 está em andamento.', TIMESTAMP '2026-12-10 02:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (11, 13, 'Sua ocorrência NB-2026-000011 está em análise.', TIMESTAMP '2026-09-17 11:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (11, 13, 'Sua ocorrência NB-2026-000011 está em andamento.', TIMESTAMP '2026-09-18 14:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (12, 16, 'Sua ocorrência NB-2026-000012 está em análise.', TIMESTAMP '2026-09-03 20:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (12, 16, 'Sua ocorrência NB-2026-000012 está em andamento.', TIMESTAMP '2026-09-06 03:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (13, 19, 'Sua ocorrência NB-2026-000013 está em análise.', TIMESTAMP '2026-09-02 23:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (13, 19, 'Sua ocorrência NB-2026-000013 está em andamento.', TIMESTAMP '2026-09-04 01:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (14, 19, 'Sua ocorrência NB-2026-000014 está em análise.', TIMESTAMP '2026-11-08 23:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (15, 12, 'Sua ocorrência NB-2026-000015 está em análise.', TIMESTAMP '2026-10-15 19:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (15, 12, 'Sua ocorrência NB-2026-000015 está em andamento.', TIMESTAMP '2026-10-18 23:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (15, 12, 'Sua ocorrência NB-2026-000015 foi resolvida.', TIMESTAMP '2026-10-22 06:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (16, 12, 'Sua ocorrência NB-2026-000016 está em análise.', TIMESTAMP '2026-12-05 20:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (16, 12, 'Sua ocorrência NB-2026-000016 está em andamento.', TIMESTAMP '2026-12-10 02:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (16, 12, 'Sua ocorrência NB-2026-000016 foi resolvida.', TIMESTAMP '2026-12-11 03:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (17, 19, 'Sua ocorrência NB-2026-000017 está em análise.', TIMESTAMP '2026-11-21 16:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (18, 19, 'Sua ocorrência NB-2026-000018 está em análise.', TIMESTAMP '2026-11-07 19:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (18, 19, 'Sua ocorrência NB-2026-000018 está em andamento.', TIMESTAMP '2026-11-10 22:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (18, 19, 'Sua ocorrência NB-2026-000018 foi resolvida.', TIMESTAMP '2026-11-14 00:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (19, 10, 'Sua ocorrência NB-2026-000019 está em análise.', TIMESTAMP '2026-09-13 01:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (19, 10, 'Sua ocorrência NB-2026-000019 está em andamento.', TIMESTAMP '2026-09-16 04:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (20, 8, 'Sua ocorrência NB-2026-000020 está em análise.', TIMESTAMP '2026-10-02 21:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (21, 19, 'Sua ocorrência NB-2026-000021 está em análise.', TIMESTAMP '2026-11-16 16:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (21, 19, 'Sua ocorrência NB-2026-000021 está em andamento.', TIMESTAMP '2026-11-17 19:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (22, 15, 'Sua ocorrência NB-2026-000022 está em análise.', TIMESTAMP '2026-10-05 18:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (23, 14, 'Sua ocorrência NB-2026-000023 está em análise.', TIMESTAMP '2026-12-07 20:01:00', FALSE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (23, 14, 'Sua ocorrência NB-2026-000023 está em andamento.', TIMESTAMP '2026-12-11 01:01:00', TRUE);
+INSERT INTO notificacao (ocorrencia_id, destinatario_id, mensagem, data_envio, lida) VALUES (24, 14, 'Sua ocorrência NB-2026-000024 está em análise.', TIMESTAMP '2026-11-21 18:01:00', FALSE);
