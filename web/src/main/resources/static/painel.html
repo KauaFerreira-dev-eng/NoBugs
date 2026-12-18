@@ -149,6 +149,7 @@
         <div class="cartao grafico"><h3>Por categoria</h3><div class="area alta"><canvas id="gCategoria" role="img"></canvas></div></div>
         <div class="cartao grafico"><h3>Por nível de risco</h3><div class="area"><canvas id="gRisco" role="img"></canvas></div></div>
         <div class="cartao grafico" id="blocoOrgao"><h3>Por órgão</h3><div class="area"><canvas id="gOrgao" role="img"></canvas></div></div>
+        <div class="cartao grafico"><h3>Por bairro</h3><div class="area alta"><canvas id="gBairro" role="img"></canvas></div></div>
         <div class="cartao grafico largo"><h3>Registradas nos últimos 14 dias</h3><div class="area"><canvas id="gDia" role="img"></canvas></div></div>
       </div>
     </section>
@@ -297,6 +298,7 @@
       desenhar('gCategoria', 'bar', d.porCategoria, nomesCategoria, { titulo: 'Por categoria', horizontal: true });
       desenhar('gRisco', 'bar', d.porRisco, NOMES_RISCO, { titulo: 'Por nível de risco', cores: COR_RISCO });
       desenhar('gOrgao', 'bar', d.porOrgao, nomesOrgao, { titulo: 'Por órgão', horizontal: true });
+      desenhar('gBairro', 'bar', d.porBairro, null, { titulo: 'Por bairro', horizontal: true });
       desenhar('gDia', 'line', dias, null, { titulo: 'Registradas nos últimos 14 dias' });
     }
 

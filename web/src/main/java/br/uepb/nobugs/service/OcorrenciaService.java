@@ -4,6 +4,7 @@ import br.uepb.nobugs.dto.OcorrenciaRequest;
 import br.uepb.nobugs.exception.AcessoNegadoException;
 import br.uepb.nobugs.exception.RecursoNaoEncontradoException;
 import br.uepb.nobugs.exception.RegraDeNegocioException;
+import br.uepb.nobugs.model.Bairro;
 import br.uepb.nobugs.model.HistoricoReatribuicao;
 import br.uepb.nobugs.model.Ocorrencia;
 import br.uepb.nobugs.model.Orgao;
@@ -23,19 +24,23 @@ public class OcorrenciaService {
     private final OcorrenciaRepository repository;
     private final HistoricoReatribuicaoRepository historicoRepository;
     private final UsuarioService usuarioService;
+    private final BairroService bairroService;
 
     public OcorrenciaService(OcorrenciaRepository repository,
                              HistoricoReatribuicaoRepository historicoRepository,
-                             UsuarioService usuarioService) {
+                             UsuarioService usuarioService,
+                             BairroService bairroService) {
         this.repository = repository;
         this.historicoRepository = historicoRepository;
         this.usuarioService = usuarioService;
+        this.bairroService = bairroService;
     }
 
     /** Salva a ocorrência do usuário logado e gera o número de protocolo (ex.: CO-2026-00001). */
     @Transactional
     public Ocorrencia registrar(OcorrenciaRequest request, String emailDoAutor) {
         Usuario autor = usuarioService.buscarPorEmail(emailDoAutor);
+        Bairro bairro = bairroService.identificarOuCadastrar(request.endereco(), request.bairro(), request.cidade());
         String endereco = request.endereco() == null || request.endereco().isBlank()
                 ? null
                 : request.endereco().trim();
@@ -45,7 +50,8 @@ public class OcorrenciaService {
                 endereco,
                 request.latitude(),
                 request.longitude(),
-                autor);
+                autor,
+                bairro);
         ocorrencia = repository.save(ocorrencia);
         ocorrencia.setProtocolo(String.format("CO-%d-%05d", ocorrencia.getCriadoEm().getYear(), ocorrencia.getId()));
         return ocorrencia;
@@ -65,6 +71,12 @@ public class OcorrenciaService {
      */
     @Transactional(readOnly = true)
     public List<Ocorrencia> listar(Orgao filtroPedido, String emailDoUsuario) {
+        return listar(filtroPedido, null, emailDoUsuario);
+    }
+
+    /** Igual ao listar acima, e ainda filtra por bairro (ID) quando ele é informado. */
+    @Transactional(readOnly = true)
+    public List<Ocorrencia> listar(Orgao filtroPedido, Long bairroId, String emailDoUsuario) {
         Usuario usuario = usuarioService.buscarPorEmail(emailDoUsuario);
         Orgao filtro = filtroPedido;
         if (usuario.getPapel() == Papel.ORGAO) {
@@ -77,7 +89,9 @@ public class OcorrenciaService {
     List<Ocorrencia> ocorrencias = (orgaoFiltrado == null)
         ? repository.findAll()
         : repository.findByOrgao(orgaoFiltrado);
-    return ordenar(ocorrencias);
+    return ordenar(ocorrencias.stream()
+        .filter(o -> bairroId == null || (o.getBairro() != null && bairroId.equals(o.getBairro().getId())))
+        .toList());
     }
 
     /**

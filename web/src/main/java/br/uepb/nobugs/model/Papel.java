@@ -10,4 +10,9 @@ public enum Papel {
     public boolean podeReatribuirOrgao() {
         return this == ORGAO || this == ADMIN;
     }
+
+    /** Quem pode mudar o status de uma ocorrência (morador só consulta). */
+    public boolean podeMudarStatus() {
+        return this == ORGAO || this == ADMIN;
+    }
 }

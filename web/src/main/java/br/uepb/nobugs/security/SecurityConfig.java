@@ -37,20 +37,26 @@ public class SecurityConfig {
             // CSRF desligado por simplicidade: o cookie de sessão usa SameSite=Strict (ver application.properties).
             .csrf(csrf -> csrf.disable())
             // ===== CONSOLE DO H2 (1 de 2): para LIGAR tire o // da linha de baixo; para DESLIGAR ponha // =====
-            .headers(h -> h.frameOptions(f -> f.sameOrigin()))
+            //.headers(h -> h.frameOptions(f -> f.sameOrigin()))
             .authorizeHttpRequests(auth -> auth
                 // ===== CONSOLE DO H2 (2 de 2): para LIGAR tire o // da linha de baixo; para DESLIGAR ponha // =====
-                .requestMatchers("/h2-console/**").permitAll()
+                //.requestMatchers("/h2-console/**").permitAll()
                 // públicas: a tela, o login e o cadastro
                 .requestMatchers("/", "/index.html", "/saude", "/auth/login", "/auth/cadastro").permitAll()
                 // o painel é só a "casca" da tela: quem protege os números é o /estatisticas (exige login e papel)
                 .requestMatchers("/painel.html").permitAll()
                 // listas fixas (categorias e órgãos), usadas pelas telas antes e depois do login
                 .requestMatchers(HttpMethod.GET, "/ocorrencias/categorias", "/ocorrencias/orgaos").permitAll()
+                // lista de bairros: só órgão e admin (filtro e painel). O morador não escolhe bairro.
+                .requestMatchers(HttpMethod.GET, "/bairros").hasAnyRole("ORGAO", "ADMIN")
+                // cadastro, desativação e lista completa de bairros: só o administrador
+                .requestMatchers("/bairros/**").hasRole("ADMIN")
                 // autorização por papel: a lista completa, o histórico, a reatribuição e os gráficos são do órgão e do administrador
                 .requestMatchers(HttpMethod.GET, "/ocorrencias").hasAnyRole("ORGAO", "ADMIN")
                 .requestMatchers(HttpMethod.GET, "/ocorrencias/*/historico").hasAnyRole("ORGAO", "ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/ocorrencias/*/orgao").hasAnyRole("ORGAO", "ADMIN")
+                // mudança de status: só órgão e admin (o morador consulta o histórico em /historico-status, que só exige login)
+                .requestMatchers(HttpMethod.PATCH, "/ocorrencias/*/status").hasAnyRole("ORGAO", "ADMIN")
                 .requestMatchers("/estatisticas").hasAnyRole("ORGAO", "ADMIN")
                 // todo o resto exige estar logado
                 .anyRequest().authenticated())

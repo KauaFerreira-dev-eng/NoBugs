@@ -9,7 +9,7 @@ class OcorrenciaTest {
 
     private Ocorrencia nova(Categoria categoria) {
         Usuario autor = new Usuario("Ana", "ana@exemplo.com", "hash", Papel.MORADOR);
-        return new Ocorrencia("Descrição", categoria, "Rua A", null, null, autor);
+        return new Ocorrencia("Descrição", categoria, "Rua A", null, null, autor, null);
     }
 
     @Test
