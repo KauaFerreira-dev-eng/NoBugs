@@ -19,8 +19,9 @@ public record OcorrenciaRequest(
         Double latitude,
         Double longitude,
 
-        @NotNull(message = "O bairro é obrigatório")
-        Long bairroId) {
+        /** Bairro e cidade que o OpenStreetMap devolveu para o ponto. Não são escolhidos pelo morador. */
+        String bairro,
+        String cidade) {
 
     /** RF02: precisa ter o endereço digitado OU as coordenadas do GPS. */
     @AssertTrue(message = "Informe a localização: permita o acesso ao GPS ou digite o endereço")

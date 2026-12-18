@@ -55,8 +55,9 @@ public class OcorrenciaController {
      */
     @GetMapping
     public List<OcorrenciaResponse> listar(@RequestParam(required = false) Orgao orgao,
+                                           @RequestParam(required = false) Long bairro,
                                            Authentication autenticacao) {
-        return service.listar(orgao, autenticacao.getName()).stream().map(OcorrenciaResponse::from).toList();
+        return service.listar(orgao, bairro, autenticacao.getName()).stream().map(OcorrenciaResponse::from).toList();
     }
 
     /** GET /ocorrencias/categorias: alimenta o seletor de categorias da tela. */

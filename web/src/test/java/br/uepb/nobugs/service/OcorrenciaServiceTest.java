@@ -123,11 +123,11 @@ class OcorrenciaServiceTest {
     }
 
     @Test
-    void recusaRegistrarOcorrenciaEmBairroDesativado() {
+    void recusaRegistrarOcorrenciaSemBairroIdentificado() {
         Usuario morador = new Usuario("Ana", "ana@exemplo.com", "hash", Papel.MORADOR);
         when(usuarios.buscarPorEmail("ana@exemplo.com")).thenReturn(morador);
-        when(bairros.buscarAtivo(7L)).thenThrow(new RegraDeNegocioException("Este bairro está desativado."));
-        var pedido = new br.uepb.nobugs.dto.OcorrenciaRequest("Lixo", Categoria.LIXO, "Rua B", null, null, 7L);
+        when(bairros.identificarOuCadastrar("Rua B", null, null)).thenThrow(new RegraDeNegocioException("Não reconhecemos o bairro."));
+        var pedido = new br.uepb.nobugs.dto.OcorrenciaRequest("Lixo", Categoria.LIXO, "Rua B", null, null, null, null);
 
         assertThrows(RegraDeNegocioException.class, () -> service.registrar(pedido, "ana@exemplo.com"));
         verify(repository, never()).save(any(Ocorrencia.class));

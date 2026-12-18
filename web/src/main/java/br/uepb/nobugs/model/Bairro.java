@@ -53,6 +53,15 @@ public class Bairro {
         return normalizar(nome).equals(normalizar(outroNome)) && normalizar(cidade).equals(normalizar(outraCidade));
     }
 
+    /**
+     * Chave para procurar um nome dentro de um texto: sem acento, minúscula, só letras e números,
+     * com espaço antes e depois. Assim "Catolé" encontra " catole " em "Rua X, Catolé - Campina Grande".
+     */
+    public static String chaveDeBusca(String texto) {
+        String sem = Normalizer.normalize(texto.trim(), Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+        return " " + sem.replaceAll("[^a-z0-9]+", " ").trim() + " ";
+    }
+
     /** "Catolé" -> "catole"; "  Jardim   Tavares " -> "jardim tavares". */
     public static String normalizar(String texto) {
         String semAcento = Normalizer.normalize(texto.trim(), Normalizer.Form.NFD).replaceAll("\\p{M}", "");

@@ -8,7 +8,9 @@ import br.uepb.nobugs.model.Bairro;
 import br.uepb.nobugs.model.Papel;
 import br.uepb.nobugs.model.Usuario;
 import br.uepb.nobugs.repository.BairroRepository;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -64,15 +66,50 @@ public class BairroService {
         return bairro;
     }
 
-    /** Bairro escolhido numa nova ocorrência: precisa existir e estar ativo. */
+    /**
+     * Identifica o bairro pelo texto do endereço, entre os bairros ativos. Se mais de um bater
+     * (ex.: "Centro" e "Jardim Centro"), vence o nome mais longo. Sem nenhum, a ocorrência é recusada.
+     */
     @Transactional(readOnly = true)
-    public Bairro buscarAtivo(Long id) {
-        Bairro bairro = repository.findById(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Bairro não encontrado."));
-        if (!bairro.isAtivo()) {
-            throw new RegraDeNegocioException("Este bairro está desativado. Escolha outro na lista.");
+    public Bairro identificarPeloEndereco(String endereco) {
+        if (endereco == null || endereco.isBlank()) {
+            throw new RegraDeNegocioException("Informe o endereço com o bairro para identificarmos o local do problema.");
         }
-        return bairro;
+        String texto = Bairro.chaveDeBusca(endereco);
+        return repository.findByAtivoTrueOrderByCidadeAscNomeAsc().stream()
+                .filter(b -> texto.contains(Bairro.chaveDeBusca(b.getNome())))
+                .max(Comparator.comparingInt((Bairro b) -> Bairro.chaveDeBusca(b.getNome()).length()))
+                .orElseThrow(() -> new RegraDeNegocioException(
+                        "Não reconhecemos o bairro deste endereço. Confira se o endereço traz o nome do bairro."));
+    }
+
+    /**
+     * Descobre o bairro do ponto. Se o mapa trouxe bairro e cidade, usa o bairro cadastrado com esse nome
+     * ou cadastra um novo automaticamente. Se o bairro estiver desativado, recusa. Sem dado do mapa, procura
+     * no texto do endereço entre os bairros ativos.
+     */
+    @Transactional
+    public Bairro identificarOuCadastrar(String endereco, String bairroDoMapa, String cidadeDoMapa) {
+        if (bairroDoMapa == null || bairroDoMapa.isBlank() || cidadeDoMapa == null || cidadeDoMapa.isBlank()) {
+            return identificarPeloEndereco(endereco);
+        }
+        String nome = limitar(bairroDoMapa);
+        String cidade = limitar(cidadeDoMapa);
+        Optional<Bairro> existente = repository.findAll().stream()
+                .filter(b -> b.mesmoNomeNaCidade(nome, cidade))
+                .findFirst();
+        if (existente.isPresent()) {
+            if (!existente.get().isAtivo()) {
+                throw new RegraDeNegocioException("O bairro " + nome + " está desativado pelo administrador. Não é possível registrar aqui.");
+            }
+            return existente.get();
+        }
+        return repository.save(new Bairro(nome, cidade));
+    }
+
+    private static String limitar(String texto) {
+        String limpo = texto.trim();
+        return limpo.length() > 80 ? limpo.substring(0, 80) : limpo;
     }
 
     private void exigirAdmin(String email) {

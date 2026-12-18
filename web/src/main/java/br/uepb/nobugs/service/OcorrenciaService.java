@@ -40,7 +40,7 @@ public class OcorrenciaService {
     @Transactional
     public Ocorrencia registrar(OcorrenciaRequest request, String emailDoAutor) {
         Usuario autor = usuarioService.buscarPorEmail(emailDoAutor);
-        Bairro bairro = bairroService.buscarAtivo(request.bairroId());
+        Bairro bairro = bairroService.identificarOuCadastrar(request.endereco(), request.bairro(), request.cidade());
         String endereco = request.endereco() == null || request.endereco().isBlank()
                 ? null
                 : request.endereco().trim();
@@ -71,6 +71,12 @@ public class OcorrenciaService {
      */
     @Transactional(readOnly = true)
     public List<Ocorrencia> listar(Orgao filtroPedido, String emailDoUsuario) {
+        return listar(filtroPedido, null, emailDoUsuario);
+    }
+
+    /** Igual ao listar acima, e ainda filtra por bairro (ID) quando ele é informado. */
+    @Transactional(readOnly = true)
+    public List<Ocorrencia> listar(Orgao filtroPedido, Long bairroId, String emailDoUsuario) {
         Usuario usuario = usuarioService.buscarPorEmail(emailDoUsuario);
         Orgao filtro = filtroPedido;
         if (usuario.getPapel() == Papel.ORGAO) {
@@ -83,7 +89,9 @@ public class OcorrenciaService {
     List<Ocorrencia> ocorrencias = (orgaoFiltrado == null)
         ? repository.findAll()
         : repository.findByOrgao(orgaoFiltrado);
-    return ordenar(ocorrencias);
+    return ordenar(ocorrencias.stream()
+        .filter(o -> bairroId == null || (o.getBairro() != null && bairroId.equals(o.getBairro().getId())))
+        .toList());
     }
 
     /**

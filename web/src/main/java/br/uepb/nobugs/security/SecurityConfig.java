@@ -47,8 +47,8 @@ public class SecurityConfig {
                 .requestMatchers("/painel.html").permitAll()
                 // listas fixas (categorias e órgãos), usadas pelas telas antes e depois do login
                 .requestMatchers(HttpMethod.GET, "/ocorrencias/categorias", "/ocorrencias/orgaos").permitAll()
-                // lista de bairros ativos: o morador escolhe ao registrar (GET público; o resto é só do administrador)
-                .requestMatchers(HttpMethod.GET, "/bairros").permitAll()
+                // lista de bairros: só órgão e admin (filtro e painel). O morador não escolhe bairro.
+                .requestMatchers(HttpMethod.GET, "/bairros").hasAnyRole("ORGAO", "ADMIN")
                 // cadastro, desativação e lista completa de bairros: só o administrador
                 .requestMatchers("/bairros/**").hasRole("ADMIN")
                 // autorização por papel: a lista completa, o histórico, a reatribuição e os gráficos são do órgão e do administrador

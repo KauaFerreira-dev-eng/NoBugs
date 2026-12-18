@@ -22,7 +22,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Cadastro de bairros, duplicidade (sem diferenciar maiúsculas e acentos) e desativação. Sem subir o sistema. */
+/** Cadastro, duplicidade, desativação e identificação do bairro pelo endereço. Sem subir o sistema. */
 class BairroServiceTest {
 
     private BairroRepository repository;
@@ -88,27 +88,88 @@ class BairroServiceTest {
     }
 
     @Test
-    void desativarNaoApagaEBairroDesativadoSaiDaEscolha() {
+    void desativarNaoApagaEBairroDesativadoNaoEIdentificado() {
         logadoComo("admin", Papel.ADMIN);
-        Bairro bairro = new Bairro("Malvinas", "Campina Grande");
-        when(repository.findById(1L)).thenReturn(Optional.of(bairro));
+        Bairro malvinas = new Bairro("Malvinas", "Campina Grande");
+        when(repository.findById(1L)).thenReturn(Optional.of(malvinas));
 
         Bairro r = service.alterarAtivo(1L, false, "admin");
 
         assertFalse(r.isAtivo());
         verify(repository, never()).delete(any(Bairro.class));
-        assertThrows(RegraDeNegocioException.class, () -> service.buscarAtivo(1L));
+        // desativado não aparece na lista de bairros ativos, então não pode ser identificado
+        when(repository.findByAtivoTrueOrderByCidadeAscNomeAsc()).thenReturn(List.of());
+        assertThrows(RegraDeNegocioException.class,
+                () -> service.identificarPeloEndereco("Rua A, Malvinas - Campina Grande"));
     }
 
     @Test
-    void reativarVoltaAAparecerNaEscolha() {
-        logadoComo("admin", Papel.ADMIN);
-        Bairro bairro = new Bairro("Malvinas", "Campina Grande");
-        bairro.desativar();
-        when(repository.findById(1L)).thenReturn(Optional.of(bairro));
+    void identificaBairroPeloEnderecoIgnorandoAcentoECaixa() {
+        when(repository.findByAtivoTrueOrderByCidadeAscNomeAsc())
+                .thenReturn(List.of(new Bairro("Catolé", "Campina Grande")));
 
-        service.alterarAtivo(1L, true, "admin");
+        Bairro achado = service.identificarPeloEndereco("RUA DAS FLORES, 10 - catole - Campina Grande");
 
-        assertEquals(bairro, service.buscarAtivo(1L));
+        assertEquals("Catolé", achado.getNome());
+    }
+
+    @Test
+    void nomeMaisLongoVenceQuandoDoisBatem() {
+        when(repository.findByAtivoTrueOrderByCidadeAscNomeAsc())
+                .thenReturn(List.of(new Bairro("Centro", "Campina Grande"),
+                                    new Bairro("Jardim Centro", "Campina Grande")));
+
+        Bairro achado = service.identificarPeloEndereco("Rua B, Jardim Centro, Campina Grande");
+
+        assertEquals("Jardim Centro", achado.getNome());
+    }
+
+    @Test
+    void nomeNaoPodeAparecerDentroDeOutraPalavra() {
+        when(repository.findByAtivoTrueOrderByCidadeAscNomeAsc())
+                .thenReturn(List.of(new Bairro("Prata", "Campina Grande")));
+
+        assertThrows(RegraDeNegocioException.class,
+                () -> service.identificarPeloEndereco("Rua da Pratalegre, 5"));
+    }
+
+    @Test
+    void enderecoSemBairroCadastradoEValidoRecusa() {
+        when(repository.findByAtivoTrueOrderByCidadeAscNomeAsc()).thenReturn(List.of());
+        assertThrows(RegraDeNegocioException.class, () -> service.identificarPeloEndereco("Rua X, 1"));
+        assertThrows(RegraDeNegocioException.class, () -> service.identificarPeloEndereco("  "));
+    }
+
+    @Test
+    void cadastraAutomaticamenteOBairroDoMapaQuandoAindaNaoExiste() {
+        when(repository.findAll()).thenReturn(List.of());
+
+        Bairro r = service.identificarOuCadastrar("Rua A, Catolé, Campina Grande", "Catolé", "Campina Grande");
+
+        assertEquals("Catolé", r.getNome());
+        assertEquals("Campina Grande", r.getCidade());
+        verify(repository).save(any(Bairro.class));
+    }
+
+    @Test
+    void usaOBairroJaCadastradoEmVezDeDuplicar() {
+        Bairro existente = new Bairro("Catolé", "Campina Grande");
+        when(repository.findAll()).thenReturn(List.of(existente));
+
+        Bairro r = service.identificarOuCadastrar("Rua A", "CATOLE", "campina grande");
+
+        assertEquals(existente, r);
+        verify(repository, never()).save(any(Bairro.class));
+    }
+
+    @Test
+    void recusaBairroDoMapaQueEstaDesativado() {
+        Bairro desativado = new Bairro("Malvinas", "Campina Grande");
+        desativado.desativar();
+        when(repository.findAll()).thenReturn(List.of(desativado));
+
+        assertThrows(RegraDeNegocioException.class,
+                () -> service.identificarOuCadastrar("Rua B", "Malvinas", "Campina Grande"));
+        verify(repository, never()).save(any(Bairro.class));
     }
 }

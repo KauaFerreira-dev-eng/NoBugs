@@ -26,7 +26,7 @@ public class BairroController {
         this.service = service;
     }
 
-    /** GET /bairros: os bairros ativos, para o morador escolher. Público (como as categorias). */
+    /** GET /bairros: os bairros ativos, para o filtro de órgão e admin. Só ORGAO e ADMIN (regra em SecurityConfig). */
     @GetMapping
     public List<BairroResponse> ativos() {
         return service.listarAtivos().stream().map(BairroResponse::from).toList();
