@@ -106,6 +106,15 @@
     .historico { display: block; margin-top: .4rem; }
     .filtro-orgao { max-width: 320px; }
 
+    /* avisos do morador */
+    .contador { display: inline-block; min-width: 1.3rem; padding: 0 .4rem; margin-left: .35rem; border-radius: 100em;
+                background: var(--vermelho); color: #fff; font-size: .8rem; line-height: 1.3rem; text-align: center; }
+    .aviso-item { display: block; width: 100%; text-align: left; font: inherit; color: var(--texto); cursor: pointer;
+                  background: var(--branco); border: 1px solid var(--borda); border-radius: 8px; padding: .75rem 1rem; margin-top: .6rem; }
+    .aviso-item:hover { background: var(--azul-claro); }
+    .aviso-item.nao-lida { border-left: 6px solid var(--azul); background: var(--azul-claro); font-weight: 700; }
+    .aviso-item .meta { display: block; font-weight: 400; margin-top: .25rem; }
+
     @media (max-width: 560px) { .etapas .rotulo { font-size: .75rem; } #mapa { height: 260px; } }
   </style>
 </head>
@@ -115,6 +124,7 @@
     <div class="cabecalho-conteudo">
       <h1 class="marca">Cidade Ouve <small>Gestor de problemas urbanos</small></h1>
       <div class="usuario" id="area-usuario" hidden>
+        <button type="button" class="btn secundario pequeno" id="btn-avisos" aria-expanded="false" aria-controls="painel-avisos" hidden>Avisos<span class="contador" id="contador-avisos" aria-live="polite" hidden>0</span></button>
         <span>Olá, <strong id="nome-usuario"></strong></span>
         <button type="button" class="btn secundario pequeno" id="sair">Sair</button>
       </div>
@@ -158,6 +168,12 @@
     <!-- ===== Sistema (só depois do login) ===== -->
     <section id="tela-app" hidden>
       <nav class="trilha" aria-label="Você está em">Início &gt; Registrar ocorrência</nav>
+
+      <div class="cartao" id="painel-avisos" hidden>
+        <h2>Avisos</h2>
+        <p class="meta">Quando o status de uma ocorrência sua mudar, o aviso aparece aqui. Clique em um aviso para marcá-lo como lido.</p>
+        <div id="lista-avisos"></div>
+      </div>
 
       <div class="cartao">
         <h2>Registrar ocorrência</h2>
@@ -274,6 +290,7 @@
     let mapa = null, marcador = null, circulo = null;
     const $ = (id) => document.getElementById(id);
     let usuarioAtual = null;
+    let timerAvisos = null;               // atualiza o contador de avisos de tempos em tempos
     let bairroDetectado = null;           // {bairro, cidade} que o mapa identificou para o ponto (não é escolhido pelo morador)
     let orgaos = [];                      // [{codigo, nome}] vindos de /ocorrencias/orgaos
     const nomeOrgao = (codigo) => (orgaos.find(o => o.codigo === codigo) || {}).nome || codigo;
@@ -318,6 +335,7 @@
 
     /* ---------- telas ---------- */
     function mostrarTelaLogin(aviso) {
+      pararAvisos();
       $('tela-app').hidden = true;
       $('area-usuario').hidden = true;
       $('tela-login').hidden = false;
@@ -330,6 +348,7 @@
       $('area-usuario').hidden = false;
       $('nome-usuario').textContent = usuario.nome;
       usuarioAtual = usuario;
+      iniciarAvisos();
       if (!iniciado) { iniciado = true; carregarCategorias(); iniciarMapa(); }
       irParaEtapa(1);
       carregarOrgaos().then(() => { carregarLista(); prepararAreaDoOrgao(); });
@@ -381,6 +400,82 @@
       usuarioAtual = null;
       mostrarTelaLogin();
     });
+
+    /* ---------- avisos do morador (RF13): contador no cabeçalho, lista e leitura ---------- */
+    function atualizarContador(n) {
+      const c = $('contador-avisos');
+      c.textContent = n > 99 ? '99+' : String(n);
+      c.hidden = n === 0;
+      $('btn-avisos').setAttribute('aria-label', n === 0 ? 'Avisos' : `Avisos, ${n} não lidos`);
+    }
+
+    async function carregarContadorAvisos() {
+      const r = await api('/notificacoes/nao-lidas');
+      if (r.ok) atualizarContador(r.dados.naoLidas);
+    }
+
+    async function carregarAvisos() {
+      const r = await api('/notificacoes');
+      const lista = $('lista-avisos'); lista.innerHTML = '';
+      if (!r.ok) return;
+      if (r.dados.length === 0) {
+        const p = document.createElement('p');
+        p.textContent = 'Você ainda não tem avisos.';
+        lista.appendChild(p);
+      }
+      r.dados.forEach(a => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'aviso-item' + (a.lida ? '' : ' nao-lida');
+        const texto = document.createElement('span'); texto.textContent = a.mensagem;
+        const quando = document.createElement('span'); quando.className = 'meta';
+        quando.textContent = new Date(a.criadaEm).toLocaleString('pt-BR') + (a.lida ? '' : ' · não lido');
+        item.append(texto, quando);
+        item.addEventListener('click', () => abrirAviso(a, item, quando));
+        lista.appendChild(item);
+      });
+      atualizarContador(r.dados.filter(a => !a.lida).length);
+    }
+
+    /* abrir o aviso = marcar como lido; o contador diminui */
+    async function abrirAviso(aviso, item, quando) {
+      if (aviso.lida) return;
+      const r = await api(`/notificacoes/${aviso.id}/lida`, { method: 'PATCH' });
+      if (!r.ok) return;
+      aviso.lida = true;
+      item.classList.remove('nao-lida');
+      quando.textContent = new Date(aviso.criadaEm).toLocaleString('pt-BR');
+      carregarContadorAvisos();
+    }
+
+    $('btn-avisos').addEventListener('click', () => {
+      const abrir = $('painel-avisos').hidden;
+      $('painel-avisos').hidden = !abrir;
+      $('btn-avisos').setAttribute('aria-expanded', abrir);
+      if (abrir) carregarAvisos();
+    });
+
+    function atualizarAvisos() {
+      if ($('painel-avisos').hidden) carregarContadorAvisos(); else carregarAvisos();
+    }
+
+    function iniciarAvisos() {
+      const ehMorador = usuarioAtual && usuarioAtual.papel === 'MORADOR';
+      $('btn-avisos').hidden = !ehMorador;
+      if (!ehMorador) return;
+      carregarContadorAvisos();
+      clearInterval(timerAvisos);
+      timerAvisos = setInterval(atualizarAvisos, 30000);
+    }
+
+    function pararAvisos() {
+      clearInterval(timerAvisos); timerAvisos = null;
+      $('painel-avisos').hidden = true;
+      $('btn-avisos').hidden = true;
+      $('btn-avisos').setAttribute('aria-expanded', 'false');
+      $('lista-avisos').innerHTML = '';
+      atualizarContador(0);
+    }
 
     /* ---------- categorias e lista ---------- */
     async function carregarCategorias() {

@@ -1,14 +1,19 @@
 package br.uepb.nobugs.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import br.uepb.nobugs.exception.AcessoNegadoException;
+import br.uepb.nobugs.exception.RecursoNaoEncontradoException;
 import br.uepb.nobugs.exception.RegraDeNegocioException;
 import br.uepb.nobugs.model.Categoria;
 import br.uepb.nobugs.model.HistoricoStatus;
@@ -24,6 +29,7 @@ import br.uepb.nobugs.repository.OcorrenciaRepository;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /** Ordem obrigatória do status, histórico, permissão e notificação. Sem subir o sistema. */
 class StatusServiceTest {
@@ -31,6 +37,7 @@ class StatusServiceTest {
     private OcorrenciaRepository repository;
     private HistoricoStatusRepository historico;
     private NotificacaoRepository notificacoes;
+    private NotificacaoService avisos;
     private UsuarioService usuarios;
     private StatusService service;
     private Ocorrencia buraco;   // órgão: OBRAS, status: REGISTRADA
@@ -40,8 +47,9 @@ class StatusServiceTest {
         repository = mock(OcorrenciaRepository.class);
         historico = mock(HistoricoStatusRepository.class);
         notificacoes = mock(NotificacaoRepository.class);
+        avisos = mock(NotificacaoService.class);
         usuarios = mock(UsuarioService.class);
-        service = new StatusService(repository, historico, notificacoes, usuarios);
+        service = new StatusService(repository, historico, notificacoes, avisos, usuarios);
 
         Usuario morador = new Usuario("Ana", "ana@exemplo.com", "hash", Papel.MORADOR);
         buraco = new Ocorrencia("Buraco na rua", Categoria.BURACO, "Rua A", null, null, morador, null);
@@ -58,7 +66,7 @@ class StatusServiceTest {
         Ocorrencia r = service.mudarStatus(1L, Status.EM_ANALISE, "obras");
         assertEquals(Status.EM_ANALISE, r.getStatus());
         verify(historico).save(any(HistoricoStatus.class));
-        verify(notificacoes).save(any(Notificacao.class));
+        verify(avisos).criar(any(), any(), contains("Em análise"));
     }
 
     @Test
@@ -76,7 +84,7 @@ class StatusServiceTest {
         assertThrows(RegraDeNegocioException.class, () -> service.mudarStatus(1L, Status.EM_ANDAMENTO, "admin"));
         assertEquals(Status.REGISTRADA, buraco.getStatus());
         verify(historico, never()).save(any(HistoricoStatus.class));
-        verify(notificacoes, never()).save(any(Notificacao.class));
+        verify(avisos, never()).criar(any(), any(), any());
     }
 
     @Test
@@ -122,5 +130,57 @@ class StatusServiceTest {
         Usuario outro = new Usuario("Bia", "bia@exemplo.com", "hash", Papel.MORADOR);
         when(usuarios.buscarPorEmail("bia@exemplo.com")).thenReturn(outro);
         assertThrows(AcessoNegadoException.class, () -> service.historico(1L, "bia@exemplo.com"));
+    }
+
+    // ----- RF13: falha ao salvar o aviso não desfaz a mudança de status -----
+
+    @Test
+    void falhaAoSalvarOAvisoNaoImpedeAMudancaDeStatus() {
+        logadoComo("obras", Papel.ORGAO, Orgao.OBRAS);
+        doThrow(new RuntimeException("erro simulado no banco")).when(avisos).criar(any(), any(), any());
+
+        Ocorrencia r = service.mudarStatus(1L, Status.EM_ANALISE, "obras");   // não pode lançar exceção
+
+        assertEquals(Status.EM_ANALISE, r.getStatus());
+        verify(historico).save(any(HistoricoStatus.class));
+        verify(avisos).criar(any(), any(), any());
+    }
+
+    // ----- contador e leitura dos avisos -----
+
+    private Usuario moradorComId(String login, long id) {
+        Usuario u = new Usuario("Ana", login, "hash", Papel.MORADOR);
+        ReflectionTestUtils.setField(u, "id", id);
+        when(usuarios.buscarPorEmail(login)).thenReturn(u);
+        return u;
+    }
+
+    @Test
+    void contadorMostraSoOsAvisosNaoLidosDoProprioUsuario() {
+        moradorComId("ana@exemplo.com", 7L);
+        when(notificacoes.countByUsuarioIdAndLidaFalse(7L)).thenReturn(3L);
+        assertEquals(3L, service.contarNaoLidas("ana@exemplo.com"));
+    }
+
+    @Test
+    void abrirOAvisoMarcaComoLido() {
+        moradorComId("ana@exemplo.com", 7L);
+        Notificacao aviso = new Notificacao(7L, 1L, "Sua ocorrência CO-2026-00001 mudou de Registrada para Em análise.");
+        when(notificacoes.findById(10L)).thenReturn(Optional.of(aviso));
+        assertFalse(aviso.isLida());
+
+        Notificacao lido = service.marcarComoLida(10L, "ana@exemplo.com");
+
+        assertTrue(lido.isLida());
+    }
+
+    @Test
+    void moradorNaoLeAvisoDeOutraPessoa() {
+        moradorComId("bia@exemplo.com", 8L);
+        Notificacao avisoDaAna = new Notificacao(7L, 1L, "mensagem");
+        when(notificacoes.findById(10L)).thenReturn(Optional.of(avisoDaAna));
+
+        assertThrows(RecursoNaoEncontradoException.class, () -> service.marcarComoLida(10L, "bia@exemplo.com"));
+        assertFalse(avisoDaAna.isLida());
     }
 }
