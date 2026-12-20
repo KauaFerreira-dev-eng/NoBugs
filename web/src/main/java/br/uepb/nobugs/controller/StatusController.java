@@ -1,5 +1,6 @@
 package br.uepb.nobugs.controller;
 
+import br.uepb.nobugs.dto.ContagemNotificacoesResponse;
 import br.uepb.nobugs.dto.HistoricoStatusResponse;
 import br.uepb.nobugs.dto.MudancaStatusRequest;
 import br.uepb.nobugs.dto.NotificacaoResponse;
@@ -45,6 +46,12 @@ public class StatusController {
     @GetMapping("/notificacoes")
     public List<NotificacaoResponse> notificacoes(Authentication autenticacao) {
         return service.notificacoesDe(autenticacao.getName()).stream().map(NotificacaoResponse::from).toList();
+    }
+
+    /** GET /notificacoes/nao-lidas: quantos avisos ainda não foram lidos (número do cabeçalho). */
+    @GetMapping("/notificacoes/nao-lidas")
+    public ContagemNotificacoesResponse naoLidas(Authentication autenticacao) {
+        return new ContagemNotificacoesResponse(service.contarNaoLidas(autenticacao.getName()));
     }
 
     /** PATCH /notificacoes/{id}/lida: marca um aviso como lido. */

@@ -13,6 +13,8 @@ import br.uepb.nobugs.repository.HistoricoStatusRepository;
 import br.uepb.nobugs.repository.NotificacaoRepository;
 import br.uepb.nobugs.repository.OcorrenciaRepository;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,18 +22,23 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class StatusService {
 
+    private static final Logger log = LoggerFactory.getLogger(StatusService.class);
+
     private final OcorrenciaRepository repository;
     private final HistoricoStatusRepository historicoRepository;
     private final NotificacaoRepository notificacaoRepository;
+    private final NotificacaoService notificacaoService;
     private final UsuarioService usuarioService;
 
     public StatusService(OcorrenciaRepository repository,
                          HistoricoStatusRepository historicoRepository,
                          NotificacaoRepository notificacaoRepository,
+                         NotificacaoService notificacaoService,
                          UsuarioService usuarioService) {
         this.repository = repository;
         this.historicoRepository = historicoRepository;
         this.notificacaoRepository = notificacaoRepository;
+        this.notificacaoService = notificacaoService;
         this.usuarioService = usuarioService;
     }
 
@@ -60,12 +67,26 @@ public class StatusService {
         }
         ocorrencia.mudarStatus(novoStatus);
         historicoRepository.save(new HistoricoStatus(id, anterior, novoStatus, autor.getNome(), autor.getPapel()));
-        if (ocorrencia.getAutor() != null) {
-            notificacaoRepository.save(new Notificacao(ocorrencia.getAutor().getId(), id,
-                    "Sua ocorrência " + ocorrencia.getProtocolo() + " mudou de " + rotulo(anterior)
-                            + " para " + rotulo(novoStatus) + "."));
-        }
+        avisarMorador(ocorrencia, anterior, novoStatus);
         return ocorrencia;
+    }
+
+    /**
+     * Cria o aviso do morador (protocolo + novo status). Se o aviso não puder ser salvo, a mudança de status
+     * continua valendo: o erro só vai para o log do servidor e nada é mostrado ao morador.
+     */
+    private void avisarMorador(Ocorrencia ocorrencia, Status anterior, Status novo) {
+        if (ocorrencia.getAutor() == null) {
+            return;
+        }
+        try {
+            notificacaoService.criar(ocorrencia.getAutor().getId(), ocorrencia.getId(),
+                    "Sua ocorrência " + ocorrencia.getProtocolo() + " mudou de " + rotulo(anterior)
+                            + " para " + rotulo(novo) + ".");
+        } catch (RuntimeException e) {
+            log.error("Falha ao salvar o aviso da ocorrência {} (id {}): o status {} foi mantido.",
+                    ocorrencia.getProtocolo(), ocorrencia.getId(), novo, e);
+        }
     }
 
     /**
@@ -89,6 +110,13 @@ public class StatusService {
     public List<Notificacao> notificacoesDe(String emailDoUsuario) {
         Usuario usuario = usuarioService.buscarPorEmail(emailDoUsuario);
         return notificacaoRepository.findByUsuarioIdOrderByCriadaEmDescIdDesc(usuario.getId());
+    }
+
+    /** Quantos avisos do usuário logado ainda não foram lidos. */
+    @Transactional(readOnly = true)
+    public long contarNaoLidas(String emailDoUsuario) {
+        Usuario usuario = usuarioService.buscarPorEmail(emailDoUsuario);
+        return notificacaoRepository.countByUsuarioIdAndLidaFalse(usuario.getId());
     }
 
     /** Marca como lido um aviso do próprio usuário. */
