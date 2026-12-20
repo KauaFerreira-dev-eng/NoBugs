@@ -9,6 +9,7 @@ import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -182,5 +183,32 @@ class StatusServiceTest {
 
         assertThrows(RecursoNaoEncontradoException.class, () -> service.marcarComoLida(10L, "bia@exemplo.com"));
         assertFalse(avisoDaAna.isLida());
+    }
+
+
+    @Test
+    void mudancaNaPrincipalLevaOsRelatosComAvisoParaCadaMorador() {
+        Usuario bia = new Usuario("Bia", "bia@exemplo.com", "hash", Papel.MORADOR);
+        Ocorrencia relato = new Ocorrencia("Mesmo buraco", Categoria.BURACO, "Rua A", null, null, bia, null);
+        relato.vincularA(buraco);
+        logadoComo("obras", Papel.ORGAO, Orgao.OBRAS);
+
+        service.mudarStatus(1L, Status.EM_ANALISE, "obras");
+
+        assertEquals(Status.EM_ANALISE, relato.getStatus());
+        verify(historico, times(2)).save(any(HistoricoStatus.class));
+        verify(avisos, times(2)).criar(any(), any(), contains("Em análise"));
+    }
+
+    @Test
+    void relatoNaoMudaDeStatusSozinho() {
+        Usuario bia = new Usuario("Bia", "bia@exemplo.com", "hash", Papel.MORADOR);
+        Ocorrencia relato = new Ocorrencia("Mesmo buraco", Categoria.BURACO, "Rua A", null, null, bia, null);
+        relato.vincularA(buraco);
+        when(repository.findById(2L)).thenReturn(Optional.of(relato));
+        logadoComo("admin", Papel.ADMIN, null);
+
+        assertThrows(RegraDeNegocioException.class, () -> service.mudarStatus(2L, Status.EM_ANALISE, "admin"));
+        assertEquals(Status.REGISTRADA, relato.getStatus());
     }
 }

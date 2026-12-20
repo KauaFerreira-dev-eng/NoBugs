@@ -509,7 +509,13 @@
         const meta = document.createElement('p'); meta.className = 'meta';
         meta.textContent = `${o.categoria} · órgão: ${nomeOrgao(o.orgao)}` + (o.bairro ? ` · bairro: ${o.bairro}` : '') + (o.endereco ? ` · ${o.endereco}` : '');
         const histStatus = document.createElement('span'); histStatus.className = 'meta historico';
-        item.append(topo, desc, meta, histStatus);
+        item.append(topo, desc, meta);
+        if (o.protocoloPrincipal) {
+          const relato = document.createElement('p'); relato.className = 'meta';
+          relato.textContent = `Relato repetido: é o mesmo problema da ocorrência ${o.protocoloPrincipal}. O status acompanha essa ocorrência.`;
+          item.appendChild(relato);
+        }
+        item.appendChild(histStatus);
         lista.appendChild(item);
         carregarHistoricoStatus(o.id, histStatus);
       });
@@ -571,6 +577,23 @@
         const meta = document.createElement('p'); meta.className = 'meta';
         meta.textContent = `${o.categoria} · órgão: ${nomeOrgao(o.orgao)}` + (o.bairro ? ` · bairro: ${o.bairro}` : '') + (o.endereco ? ` · ${o.endereco}` : '');
 
+        const riscoLinha = document.createElement('div'); riscoLinha.className = 'reatribuir';
+        const rotuloRisco = document.createElement('span'); rotuloRisco.className = 'meta'; rotuloRisco.textContent = 'Risco:';
+        const selRisco = document.createElement('select');
+        selRisco.setAttribute('aria-label', `Nível de risco da ocorrência ${o.protocolo}`);
+        if (o.risco === 'NAO_CLASSIFICADO') {
+          const escolha = document.createElement('option'); escolha.value = ''; escolha.textContent = 'Escolha...'; escolha.selected = true;
+          selRisco.appendChild(escolha);
+        }
+        Object.entries(RISCO_NOMES).filter(([c]) => c !== 'NAO_CLASSIFICADO').forEach(([codigo, nome]) => {
+          const op = document.createElement('option'); op.value = codigo; op.textContent = nome;
+          if (codigo === o.risco) op.selected = true;
+          selRisco.appendChild(op);
+        });
+        const btnRisco = document.createElement('button');
+        btnRisco.type = 'button'; btnRisco.className = 'btn secundario pequeno'; btnRisco.textContent = 'Classificar risco';
+        btnRisco.addEventListener('click', () => classificarRisco(o.id, selRisco.value));
+        riscoLinha.append(rotuloRisco, selRisco, btnRisco);
         const linha = document.createElement('div'); linha.className = 'reatribuir';
         const sel = document.createElement('select');
         sel.setAttribute('aria-label', `Novo órgão da ocorrência ${o.protocolo}`);
@@ -599,12 +622,35 @@
           linhaStatus.appendChild(fim);
         }
 
+        const linhaRelatos = document.createElement('div'); linhaRelatos.className = 'reatribuir';
+        const listaRelatos = document.createElement('div'); listaRelatos.className = 'meta historico';
+        if (o.quantidadeRelatos > 0) {
+          const contagem = document.createElement('span'); contagem.className = 'meta';
+          contagem.textContent = `${o.quantidadeRelatos} relato(s) repetido(s) deste problema.`;
+          const btnRelatos = document.createElement('button');
+          btnRelatos.type = 'button'; btnRelatos.className = 'btn secundario pequeno'; btnRelatos.textContent = 'Ver quem reportou';
+          btnRelatos.addEventListener('click', () => carregarRelatos(o.id, listaRelatos));
+          linhaRelatos.append(contagem, btnRelatos);
+        }
+
         const hist = document.createElement('span'); hist.className = 'meta historico';
         const histStatus = document.createElement('span'); histStatus.className = 'meta historico';
-        item.append(topo, desc, meta, linhaStatus, linha, hist, histStatus);
+        item.append(topo, desc, meta, riscoLinha, linhaStatus, linha, linhaRelatos, listaRelatos, hist, histStatus);
         lista.appendChild(item);
         carregarHistorico(o.id, hist);
         carregarHistoricoStatus(o.id, histStatus);
+      });
+    }
+
+    async function carregarRelatos(id, elemento) {
+      const r = await api(`/ocorrencias/${id}/relatos`);
+      elemento.innerHTML = '';
+      if (!r.ok) { elemento.textContent = textoDoErro(r.dados); return; }
+      r.dados.forEach(rel => {
+        const linha = document.createElement('div');
+        const quando = new Date(rel.criadoEm).toLocaleString('pt-BR');
+        linha.textContent = `${rel.protocolo} · reportado por ${rel.autor || 'morador'} em ${quando}`;
+        elemento.appendChild(linha);
       });
     }
 
@@ -632,6 +678,22 @@
       });
       if (r.ok) {
         mensagem('resultado-orgao', 'sucesso', `Ocorrência ${r.dados.protocolo} agora está: ${NOMES_STATUS[r.dados.status]}.`);
+        carregarListaOrgao();
+        carregarLista();
+      } else {
+        mensagem('resultado-orgao', 'erro', textoDoErro(r.dados));
+      }
+    }
+
+    const RISCO_NOMES = { NAO_CLASSIFICADO: 'Não classificado', BAIXO: 'Baixo', MEDIO: 'Médio', ALTO: 'Alto' };
+
+    async function classificarRisco(id, risco) {
+      if (!risco) { mensagem('resultado-orgao', 'erro', 'Escolha o nível de risco antes de classificar.'); return; }
+      const r = await api(`/ocorrencias/${id}/risco`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ risco })
+      });
+      if (r.ok) {
+        mensagem('resultado-orgao', 'sucesso', `Risco da ocorrência ${r.dados.protocolo} classificado como ${RISCO_NOMES[r.dados.risco]}.`);
         carregarListaOrgao();
         carregarLista();
       } else {
@@ -916,21 +978,14 @@
     });
 
     /* ---------- envio da ocorrência ---------- */
-    $('form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!validarEtapa(1)) { irParaEtapa(1); return; }
-      if (!validarEtapa(2)) { irParaEtapa(2); return; }
-      const corpo = {
-        descricao: $('descricao').value,
-        categoria: $('categoria').value || null,
-        endereco: $('endereco').value,
-        latitude, longitude,
-        bairro: bairroDetectado ? bairroDetectado.bairro : null,
-        cidade: bairroDetectado ? bairroDetectado.cidade : null
-      };
+    async function enviarOcorrencia(corpo) {
       const r = await api('/ocorrencias', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo)
       });
+      if (r.status === 409 && r.dados && r.dados.codigo === 'RELATO_SUGERIDO') {
+        perguntarMesmoProblema(r.dados, corpo);
+        return;
+      }
       if (r.ok) {
         $('form').reset();
         latitude = longitude = precisaoAtual = null; enderecoAutomatico = '';
@@ -940,12 +995,49 @@
         if (marcador && mapa) { mapa.removeLayer(marcador); marcador = null; }
         if (circulo && mapa) { mapa.removeLayer(circulo); circulo = null; }
         irParaEtapa(1);
-        mensagem('resultado', 'sucesso', `Ocorrência registrada! Protocolo: ${r.dados.protocolo}. Bairro: ${r.dados.bairro || 'não identificado'}. Encaminhada ao órgão: ${nomeOrgao(r.dados.orgao)}.`);
+        const textoSucesso = r.dados.protocoloPrincipal
+          ? `Relato registrado! Protocolo: ${r.dados.protocolo}. É o mesmo problema da ocorrência ${r.dados.protocoloPrincipal}, então ele acompanha o mesmo andamento.`
+          : `Ocorrência registrada! Protocolo: ${r.dados.protocolo}. Bairro: ${r.dados.bairro || 'não identificado'}. Encaminhada ao órgão: ${nomeOrgao(r.dados.orgao)}.`;
+        mensagem('resultado', 'sucesso', textoSucesso);
         carregarLista();
         capturarLocalizacao();
       } else {
         mensagem('resultado', 'erro', textoDoErro(r.dados));
       }
+    }
+
+    /* RN04: já existe ocorrência aberta perto. O morador decide; nada é gravado até ele responder. */
+    function perguntarMesmoProblema(sugestao, corpo) {
+      const caixa = $('resultado');
+      caixa.innerHTML = '';
+      const div = document.createElement('div');
+      div.className = 'mensagem aviso';
+      const texto = document.createElement('p');
+      texto.textContent = `Já existe uma ocorrência aberta da mesma categoria (${sugestao.categoria}) a ${sugestao.distanciaMetros} m deste local, protocolo ${sugestao.protocoloSugerido}. É o mesmo problema? Se for, seu relato fica junto com ela e acompanha o mesmo andamento, sem abrir um atendimento novo.`;
+      const acoes = document.createElement('div'); acoes.className = 'reatribuir';
+      const sim = document.createElement('button');
+      sim.type = 'button'; sim.className = 'btn primario pequeno'; sim.textContent = 'Sim, é o mesmo problema';
+      sim.addEventListener('click', () => enviarOcorrencia({ ...corpo, mesmoProblema: true, protocoloSugerido: sugestao.protocoloSugerido }));
+      const nao = document.createElement('button');
+      nao.type = 'button'; nao.className = 'btn secundario pequeno'; nao.textContent = 'Não, é outro problema';
+      nao.addEventListener('click', () => enviarOcorrencia({ ...corpo, mesmoProblema: false, protocoloSugerido: null }));
+      acoes.append(sim, nao);
+      div.append(texto, acoes);
+      caixa.appendChild(div);
+    }
+
+    $('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!validarEtapa(1)) { irParaEtapa(1); return; }
+      if (!validarEtapa(2)) { irParaEtapa(2); return; }
+      await enviarOcorrencia({
+        descricao: $('descricao').value,
+        categoria: $('categoria').value || null,
+        endereco: $('endereco').value,
+        latitude, longitude,
+        bairro: bairroDetectado ? bairroDetectado.bairro : null,
+        cidade: bairroDetectado ? bairroDetectado.cidade : null
+      });
     });
 
     /* ---------- início: já existe sessão? ---------- */

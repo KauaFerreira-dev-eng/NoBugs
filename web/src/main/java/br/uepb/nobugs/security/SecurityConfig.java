@@ -38,7 +38,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             // ===== CONSOLE DO H2 (1 de 2): para LIGAR tire o // da linha de baixo; para DESLIGAR ponha // =====
             .headers(h -> h.frameOptions(f -> f.sameOrigin()))
-            //.authorizeHttpRequests(auth -> auth
+            .authorizeHttpRequests(auth -> auth
                 // ===== CONSOLE DO H2 (2 de 2): para LIGAR tire o // da linha de baixo; para DESLIGAR ponha // =====
                 //.requestMatchers("/h2-console/**").permitAll()
                 // públicas: a tela, o login e o cadastro
@@ -54,9 +54,13 @@ public class SecurityConfig {
                 // autorização por papel: a lista completa, o histórico, a reatribuição e os gráficos são do órgão e do administrador
                 .requestMatchers(HttpMethod.GET, "/ocorrencias").hasAnyRole("ORGAO", "ADMIN")
                 .requestMatchers(HttpMethod.GET, "/ocorrencias/*/historico").hasAnyRole("ORGAO", "ADMIN")
+                // relatos repetidos e quem reportou: dado da equipe, o morador não vê os nomes de quem reportou
+                .requestMatchers(HttpMethod.GET, "/ocorrencias/*/relatos").hasAnyRole("ORGAO", "ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/ocorrencias/*/orgao").hasAnyRole("ORGAO", "ADMIN")
                 // mudança de status: só órgão e admin (o morador consulta o histórico em /historico-status, que só exige login)
                 .requestMatchers(HttpMethod.PATCH, "/ocorrencias/*/status").hasAnyRole("ORGAO", "ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/ocorrencias/*/risco").hasAnyRole("ORGAO", "ADMIN")
+                .requestMatchers(HttpMethod.GET, "/ocorrencias/*/historico-risco").hasAnyRole("ORGAO", "ADMIN")
                 .requestMatchers("/estatisticas").hasAnyRole("ORGAO", "ADMIN")
                 // todo o resto exige estar logado
                 .anyRequest().authenticated())
