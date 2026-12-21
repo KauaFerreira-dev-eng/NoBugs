@@ -23,8 +23,7 @@ COPY --from=build /app/target/nobugs-*.jar app.jar
 
 USER nobugs
 
-# O banco H2 é gravado em ./data (application.properties), então esta pasta precisa de volume para não perder os dados
-VOLUME ["/app/data"]
+# O banco H2 é gravado em ./data. Para persistir os dados, anexe um Railway Volume montado em /app/data (configurado no painel da Railway).
 EXPOSE 8080
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
