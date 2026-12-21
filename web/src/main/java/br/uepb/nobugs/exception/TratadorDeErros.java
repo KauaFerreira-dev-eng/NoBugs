@@ -1,5 +1,6 @@
 package br.uepb.nobugs.exception;
 
+import br.uepb.nobugs.dto.RelatoSugeridoResponse;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -31,6 +32,14 @@ public class TratadorDeErros {
     @ExceptionHandler(RegraDeNegocioException.class)
     public ResponseEntity<ErroResponse> regraDeNegocio(RegraDeNegocioException ex) {
         return resposta(HttpStatus.CONFLICT, ErroResponse.de("REGRA_DE_NEGOCIO", ex.getMessage()));
+    }
+
+    /** RN04: pergunta se o novo registro é o mesmo problema da ocorrência sugerida. Nada foi gravado. */
+    @ExceptionHandler(RelatoSugeridoException.class)
+    public ResponseEntity<RelatoSugeridoResponse> relatoSugerido(RelatoSugeridoException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new RelatoSugeridoResponse(
+                "RELATO_SUGERIDO", ex.getMessage(), ex.getProtocoloSugerido(), ex.getCategoria(),
+                ex.getDistanciaMetros()));
     }
 
     @ExceptionHandler(RecursoNaoEncontradoException.class)

@@ -58,6 +58,10 @@ public class StatusService {
         if (autor.getPapel() == Papel.ORGAO && autor.getOrgao() != ocorrencia.getOrgao()) {
             throw new AcessoNegadoException("Esta ocorrência pertence a outro órgão.");
         }
+        if (ocorrencia.isRelato()) {
+            throw new RegraDeNegocioException("Este é um relato repetido: o status acompanha a ocorrência principal "
+                    + ocorrencia.getPrincipal().getProtocolo() + ".");
+        }
         Status anterior = ocorrencia.getStatus();
         if (!anterior.podeIrPara(novoStatus)) {
             String proximo = anterior.proximo().map(Status::name).orElse(null);
@@ -68,6 +72,17 @@ public class StatusService {
         ocorrencia.mudarStatus(novoStatus);
         historicoRepository.save(new HistoricoStatus(id, anterior, novoStatus, autor.getNome(), autor.getPapel()));
         avisarMorador(ocorrencia, anterior, novoStatus);
+        // RN04: os relatos repetidos acompanham a principal, com histórico próprio e aviso para cada morador
+        for (Ocorrencia relato : ocorrencia.getRelatos()) {
+            Status anteriorDoRelato = relato.getStatus();
+            if (anteriorDoRelato == novoStatus) {
+                continue;
+            }
+            relato.mudarStatus(novoStatus);
+            historicoRepository.save(new HistoricoStatus(relato.getId(), anteriorDoRelato, novoStatus,
+                    autor.getNome(), autor.getPapel()));
+            avisarMorador(relato, anteriorDoRelato, novoStatus);
+        }
         return ocorrencia;
     }
 

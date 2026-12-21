@@ -50,7 +50,9 @@ public class EstatisticasService {
         }
 
         final Orgao orgaoFiltrado = filtro;
+        // RN04: relato repetido não é um atendimento novo, então não entra na contagem
         List<Ocorrencia> ocorrencias = repository.findAll().stream()
+                .filter(o -> !o.isRelato())
                 .filter(o -> orgaoFiltrado == null || o.getOrgao() == orgaoFiltrado)
                 .toList();
 

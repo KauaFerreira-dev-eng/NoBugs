@@ -5,7 +5,10 @@ import br.uepb.nobugs.dto.HistoricoReatribuicaoResponse;
 import br.uepb.nobugs.dto.OcorrenciaRequest;
 import br.uepb.nobugs.dto.OcorrenciaResponse;
 import br.uepb.nobugs.dto.OrgaoResponse;
+import br.uepb.nobugs.dto.RelatoResponse;
+import br.uepb.nobugs.dto.HistoricoRiscoResponse;
 import br.uepb.nobugs.dto.ReatribuicaoRequest;
+import br.uepb.nobugs.dto.RiscoRequest;
 import br.uepb.nobugs.model.Categoria;
 import br.uepb.nobugs.model.Ocorrencia;
 import br.uepb.nobugs.model.Orgao;
@@ -89,11 +92,36 @@ public class OcorrenciaController {
         return OcorrenciaResponse.from(ocorrencia);
     }
 
+    /** GET /ocorrencias/{id}/relatos: relatos repetidos desta ocorrência e quem reportou. ORGAO e ADMIN (regra em SecurityConfig). */
+    @GetMapping("/{id}/relatos")
+    public List<RelatoResponse> relatos(@PathVariable Long id, Authentication autenticacao) {
+        return service.relatosDe(id, autenticacao.getName()).stream().map(RelatoResponse::from).toList();
+    }
+
     /** GET /ocorrencias/{id}/historico: quem trocou o órgão, de qual para qual e quando. ORGAO e ADMIN. */
     @GetMapping("/{id}/historico")
     public List<HistoricoReatribuicaoResponse> historico(@PathVariable Long id) {
         return service.historicoDeReatribuicoes(id).stream()
                 .map(HistoricoReatribuicaoResponse::from)
+                .toList();
+    }
+
+    /**
+     * PATCH /ocorrencias/{id}/risco: o órgão responsável (ou o administrador) classifica o risco como BAIXO, MEDIO ou ALTO.
+     * 401 sem login, 403 sem permissão ou de outro órgão, 404 se não existe, 400 se o valor for inválido, 409 se já tem esse nível.
+     */
+    @PatchMapping("/{id}/risco")
+    public OcorrenciaResponse classificarRisco(@PathVariable Long id,
+                                               @Valid @RequestBody RiscoRequest request,
+                                               Authentication autenticacao) {
+        return OcorrenciaResponse.from(service.reclassificarRisco(id, request.risco(), autenticacao.getName()));
+    }
+
+    /** GET /ocorrencias/{id}/historico-risco: quem classificou o risco, de qual nível para qual e quando. ORGAO e ADMIN. */
+    @GetMapping("/{id}/historico-risco")
+    public List<HistoricoRiscoResponse> historicoRisco(@PathVariable Long id, Authentication autenticacao) {
+        return service.historicoDeRisco(id, autenticacao.getName()).stream()
+                .map(HistoricoRiscoResponse::from)
                 .toList();
     }
 }

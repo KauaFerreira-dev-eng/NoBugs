@@ -20,11 +20,17 @@ public record OcorrenciaResponse(
         Double longitude,
         Status status,
         LocalDateTime criadoEm,
-        String bairro) {
+        String bairro,
+        /** Só nos relatos repetidos: protocolo da ocorrência principal que eles acompanham. */
+        String protocoloPrincipal,
+        /** Quantos relatos repetidos estão vinculados a esta ocorrência. */
+        int quantidadeRelatos) {
 
     public static OcorrenciaResponse from(Ocorrencia o) {
         return new OcorrenciaResponse(o.getId(), o.getProtocolo(), o.getDescricao(), o.getCategoria(),
                 o.getRisco(), o.getOrgao(), o.getEndereco(), o.getLatitude(), o.getLongitude(),
-                o.getStatus(), o.getCriadoEm(), o.getBairro() == null ? null : o.getBairro().getNome());
+                o.getStatus(), o.getCriadoEm(), o.getBairro() == null ? null : o.getBairro().getNome(),
+                o.getPrincipal() == null ? null : o.getPrincipal().getProtocolo(),
+                o.getRelatos().size());
     }
 }
