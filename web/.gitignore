@@ -34,3 +34,6 @@ build/
 
 ### Banco H2 local (nao subir dados) ###
 data/
+
+## Env
+.env
